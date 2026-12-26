@@ -471,7 +471,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
       </div>
     </div>
     <div class="ov" id="ovCode" hidden>
-      <div class="card"><h2>輸入密碼</h2><input id="codeIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="密碼" style="width:100%;font-size:28px;text-align:center;letter-spacing:12px;padding:10px;border:3px solid #1d2430;border-radius:12px;margin:10px 0"><p class="muted" id="codeMsg"></p><button class="big" id="bCode">確定</button><button class="big" id="bCodeX" style="background:#6b5a44;box-shadow:0 5px 0 #3e3326">取消</button></div>
+      <div class="card"><h2>輸入密碼</h2><p style="margin:4px 0;font-weight:900;color:#c41f30">提示：組長的密碼是 8787</p><input id="codeIn" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="密碼" placeholder="8787" style="background:#fff;color:#1d2430;width:100%;font-size:28px;text-align:center;letter-spacing:12px;padding:10px;border:3px solid #1d2430;border-radius:12px;margin:10px 0"><p class="muted" id="codeMsg"></p><button class="big" id="bCode">確定</button><button class="big" id="bCodeX" style="background:#6b5a44;box-shadow:0 5px 0 #3e3326">取消</button></div>
     </div>
     <div class="ov" id="ovDiary" hidden>
       <div class="card" style="background:#fff8dc"><h2>組長的私人日記</h2><p class="muted">不准偷看！</p>
@@ -921,7 +921,7 @@ let lp=null,tt=[];$('nTitle').addEventListener('pointerdown',()=>{if(S.phase!=='
 $('nTitle').addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of['pointerup','pointerleave','pointercancel'])$('nTitle').addEventListener(ev,()=>clearTimeout(lp));
 function openCode(){if(S.phase!=='play')return;S.phase='code';$('codeIn').value='';$('codeMsg').textContent='';$('ovCode').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
-function submitCode(){if($('codeIn').value.trim()==='7749'){$('ovCode').hidden=true;openDiary()}else{$('codeMsg').textContent='密碼錯誤';$('codeIn').value=''}}
+function submitCode(){if($('codeIn').value.trim()==='8787'){$('ovCode').hidden=true;openDiary()}else{$('codeMsg').textContent='密碼錯誤，提示是 8787';$('codeIn').value=''}}
 function openDiary(){unlock('diary');S.phase='diary';$('ovDiary').hidden=false;sfx.ding()}
 $('bCode').addEventListener('click',submitCode);
 $('bCodeX').addEventListener('click',()=>{$('ovCode').hidden=true;S.phase='play'});
@@ -956,7 +956,7 @@ $('pCheer').addEventListener('click',()=>{if(S.phase!=='play'||!isSlack()||S.pen
 addEventListener('keydown',e=>{
   if(S.phase==='code'){if(e.key==='Enter')submitCode();else if(e.key==='Escape')$('bCodeX').click();return}
   if(S.phase==='diary'){if(e.key==='Enter'||e.key==='Escape'||e.code==='Space'){e.preventDefault();$('bDiary').click()}return}
-  if(S.phase==='play'&&S.mode==='novel'&&/^[0-9]$/.test(e.key)){kbuf=(kbuf+e.key).slice(-4);if(kbuf==='7749'){kbuf='';openDiary();return}}
+  if(S.phase==='play'&&S.mode==='novel'&&/^[0-9]$/.test(e.key)){kbuf=(kbuf+e.key).slice(-4);if(kbuf==='8787'){kbuf='';openDiary();return}}
   if(e.code==='Space'){e.preventDefault();if(S.phase==='title'||S.phase==='over')startRun();else if(S.phase==='dayend'){A();nextDay()}else if(S.phase==='pause')resume();else toggle()}
   else if(e.key==='Enter'){if(S.phase==='play'){e.preventDefault();if(S.mode==='party')$('pCheer').click();else nextPage()}}
   else if(e.key==='p'||e.key==='P'||e.key==='Escape'){S.phase==='pause'?resume():pause()}
