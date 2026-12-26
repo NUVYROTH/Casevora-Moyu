@@ -39,6 +39,9 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #bubble{position:absolute;right:26%;top:5%;max-width:46%;background:#fff;color:#1d2430;font-weight:900;font-size:clamp(14px,3.8vw,18px);line-height:1.3;border-radius:14px;padding:8px 12px;border:3px solid #1d2430;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #bubble::after{content:"";position:absolute;right:-14px;top:18px;border:8px solid transparent;border-left:12px solid #1d2430}
 #bubble[hidden]{display:none}
+#bubble.shout{right:18%;top:3%;max-width:64%;background:#ffe14d;color:#c41f30;border:5px solid #c41f30;font-size:clamp(26px,8vw,44px);line-height:1.1;padding:10px 16px;transform:rotate(-5deg);box-shadow:0 6px 0 #7a0f14;animation:shoutIn .35s cubic-bezier(.2,1.8,.4,1)}
+#bubble.shout::after{border-left-color:#c41f30}
+@keyframes shoutIn{from{transform:rotate(-5deg) scale(2.2);opacity:0}}
 #heroSay{position:absolute;left:6%;top:6%;max-width:46%;background:#fff;color:#c41f30;font-weight:900;font-size:clamp(15px,4vw,20px);line-height:1.3;border-radius:14px;padding:8px 12px;border:3px solid #c41f30;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #heroSay::after{content:"";position:absolute;left:40%;bottom:-14px;border:8px solid transparent;border-top:12px solid #c41f30}
 #heroSay[hidden]{display:none}
@@ -179,6 +182,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
   .pt{font-size:28px}
   .sheet{font-size:15px}.chart{height:120px}
   #bubble,#heroSay{font-size:clamp(18px,1.6vw,26px)}
+  #bubble.shout{font-size:clamp(40px,4vw,72px)}
   #stamp{font-size:clamp(44px,5vw,80px)}
   #bossBtn{min-height:84px;font-size:clamp(22px,2vw,30px)}
   #bossBtn small{font-size:15px}
@@ -186,7 +190,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
   #pCheer{min-height:58px;min-width:120px;font-size:24px}
   .card{max-width:560px}
 }
-@media(prefers-reduced-motion:reduce){.party{animation:none}.sceneWrap.shake,#stamp,.step,.hole .pop,.floater,.fpop{animation:none}.hole svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.party{animation:none}.sceneWrap.shake,#stamp,.step,.hole .pop,.floater,.fpop,#bubble.shout{animation:none}.hole svg{transition:none}}
 </style>
 </head>
 <body>
@@ -464,7 +468,7 @@ let ac=null,muted=false;
 function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
 function noise(dur,freq,vol,type){const a=ac;if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
 function tone(f1,f2,dur,vol,type){const a=ac;if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
-const sfx={hit:()=>{noise(.08,1200,.9,'bandpass');tone(700,120,.16,.12,'triangle');tone(1400,1800,.05,.04,'square')},miss:()=>noise(.06,300,.4),step:v=>{noise(.14,160,1.2*v);noise(.05,900,.15*v,'bandpass')},door:()=>tone(240,120,.4,.07,'sawtooth'),busted:()=>{tone(420,160,.5,.09,'square');setTimeout(()=>tone(300,110,.5,.08,'square'),180)},slap:()=>{noise(.3,2600,1.4,'highpass');tone(180,60,.3,.15,'triangle')},pop:()=>tone(520,980,.09,.06,'triangle'),page:()=>noise(.12,2400,.25,'bandpass'),sw:()=>tone(900,420,.07,.04,'square'),ding:()=>{tone(660,660,.15,.06,'triangle');setTimeout(()=>tone(880,880,.25,.06,'triangle'),140)}};
+const sfx={yell:()=>{tone(260,520,.18,.12,'sawtooth');setTimeout(()=>tone(520,300,.3,.12,'sawtooth'),160);noise(.2,900,.4,'bandpass')},hit:()=>{noise(.08,1200,.9,'bandpass');tone(700,120,.16,.12,'triangle');tone(1400,1800,.05,.04,'square')},miss:()=>noise(.06,300,.4),step:v=>{noise(.14,160,1.2*v);noise(.05,900,.15*v,'bandpass')},door:()=>tone(240,120,.4,.07,'sawtooth'),busted:()=>{tone(420,160,.5,.09,'square');setTimeout(()=>tone(300,110,.5,.08,'square'),180)},slap:()=>{noise(.3,2600,1.4,'highpass');tone(180,60,.3,.15,'triangle')},pop:()=>tone(520,980,.09,.06,'triangle'),page:()=>noise(.12,2400,.25,'bandpass'),sw:()=>tone(900,420,.07,.04,'square'),ding:()=>{tone(660,660,.15,.06,'triangle');setTimeout(()=>tone(880,880,.25,.06,'triangle'),140)}};
 
 
 /* party music: 132 BPM loop scheduled on the audio clock */
@@ -497,7 +501,7 @@ function showPage(){$('nTitle').textContent=`《摸魚劍仙》第 ${S.page%NOVE
 
 /* boss & game flow */
 function toIdle(extra){const D=diff(),B=S.boss;B.st='idle';B.t=0;B.next=rand(D.gMin,D.gMax)+(extra||0)}
-function say(t){const b=$('bubble');b.textContent=t;b.hidden=false}
+function say(t,loud){const b=$('bubble');b.textContent=t;b.classList.toggle('shout',!!loud);if(loud){b.style.animation='none';void b.offsetWidth;b.style.animation=''}b.hidden=false}
 function hush(){$('bubble').hidden=true}
 function addStep(fade){const g=$('steps'),t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',rand(292,338).toFixed(0));t.setAttribute('y',rand(30,38).toFixed(0));t.textContent='咚';t.setAttribute('class','step');if(fade)t.setAttribute('opacity','.5');g.appendChild(t);setTimeout(()=>t.remove(),950)}
 function isSlack(){return S.screen==='slack'}
@@ -537,10 +541,10 @@ function update(dt){
   switch(B.st){
     case'idle':{const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
     case'tele':B.stepT-=dt;if(B.stepT<=0&&!B.sneak){B.stepT=B.dur/5;const v=.35+.65*Math.min(1,B.t/B.dur);sfx.step(v);addStep()}
-      if(B.t>=B.dur){if(B.fake){B.st='pass';B.t=0;B.n=0;B.stepT=.3}else{B.st='open';B.t=0;sfx.door()}}break;
+      if(B.t>=B.dur){if(B.fake){B.st='pass';B.t=0;B.n=0;B.stepT=.3}else{B.st='open';B.t=0;B.s2=false;sfx.door();sfx.yell();shake();say('哩勒衝蝦!!!?',true)}}break;
     case'pass':B.stepT-=dt;if(B.stepT<=0&&B.n<3){B.n++;B.stepT=.3;sfx.step(.5-.13*B.n);addStep(true)}if(B.t>1.1)toIdle();break;
-    case'open':if(B.t>=.3){if(isSlack())return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);say(pick(OK_SAY))}break;
-    case'stay':if(isSlack())return caught();if(B.t>=B.dur){B.st='leave';B.t=0;hush();}break;
+    case'open':if(B.t>=.3){if(isSlack())return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax)}break;
+    case'stay':if(isSlack())return caught();if(!B.s2&&B.t>.9){B.s2=true;say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();}break;
     case'leave':if(B.t>=.35){if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
   }
 }
