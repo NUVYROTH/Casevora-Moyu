@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 @keyframes rise{to{transform:translate(-50%,-24px);opacity:0}}
 .tip{margin:8px 0 0;font-size:13px;color:#24563d;text-align:center}
 #vNovel{background:#fbf3e0;font-family:"Noto Sans TC",serif}
+#nTitle{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #vNovel h3{margin:0 0 6px;font-size:17px;color:#7a4b1d}
 #nText{margin:0;font-size:17px;line-height:1.85;flex:1}
 .nfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
@@ -774,7 +775,8 @@ $('teaBtn').addEventListener('click',()=>{if(S.phase!=='play'||!(S.teaOn>0))retu
   const B=S.boss;if(B.st==='idle'&&!S.bossOff&&!(S.holiday>0)&&Math.random()<.35){B.st='tele';B.t=0;B.dur=1.1;B.fake=false;B.fknob=false;B.sneak=false;B.stepT=0;B.tea=true}});
 $('vWork').addEventListener('pointerdown',()=>{const B=S.boss;if(S.phase!=='play'||S.screen!=='work'||B.st!=='stay'||B.big||B.pranked)return;const now=performance.now();S.typeTaps=(S.typeTaps||[]).filter(t=>now-t<3000);S.typeTaps.push(now);noise(.03,3000,.15,'bandpass');S.typeT=.6;
   if(S.typeTaps.length>=10){S.typeTaps=[];S.typeT=1.6;B.pranked=true;S.prankOn=false;say('很認真喔。');B.dur=B.t+1.1;add(30)}});
-let lp=null;$('nTitle').addEventListener('pointerdown',()=>{if(S.phase!=='play'||S.mode!=='novel')return;clearTimeout(lp);lp=setTimeout(openCode,1200)});
+let lp=null,tt=[];$('nTitle').addEventListener('pointerdown',()=>{if(S.phase!=='play'||S.mode!=='novel')return;clearTimeout(lp);lp=setTimeout(openCode,1200);const now=performance.now();tt=tt.filter(t=>now-t<3000);tt.push(now);if(tt.length>=7){tt=[];clearTimeout(lp);openCode()}});
+$('nTitle').addEventListener('contextmenu',e=>e.preventDefault());
 for(const ev of['pointerup','pointerleave','pointercancel'])$('nTitle').addEventListener(ev,()=>clearTimeout(lp));
 function openCode(){if(S.phase!=='play')return;S.phase='code';$('codeIn').value='';$('codeMsg').textContent='';$('ovCode').hidden=false;setTimeout(()=>$('codeIn').focus(),50)}
 function submitCode(){if($('codeIn').value.trim()==='7749'){$('ovCode').hidden=true;openDiary()}else{$('codeMsg').textContent='密碼錯誤';$('codeIn').value=''}}
@@ -799,7 +801,7 @@ $('grid').addEventListener('pointerdown',e=>{
 });
 function nextPage(){if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='novel'||S.pageCd>0)return;S.page++;S.pageCd=.45;S.fT=0;const pts=Math.round(8*mult());add(pts);relieve();sfx.page();showPage();fpop($('nNext'),pts)}
 function fpop(el,pts){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='fpop';s.textContent='+'+pts;s.style.left=(r.left+r.width/2-16)+'px';s.style.top=(r.top-6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),650)}
-function place(el){const prev=el.style.display;el.style.visibility='hidden';el.style.display='block';const w=el.offsetWidth||130,hh=el.offsetHeight||60;el.style.display=prev;el.style.visibility='';const W=innerWidth,H=innerHeight;const avoid=[$('bossBtn'),$('bPause'),$('bMute'),...['nNext','pCheer','prankBtn','teaBtn'].map($).filter(o=>o!==el&&o.style.display==='block')].map(e=>e.getBoundingClientRect());let x=8,y=8;for(let i=0;i<40;i++){x=8+Math.random()*Math.max(0,W-w-16);y=8+Math.random()*Math.max(0,H-hh-16);if(!avoid.some(r=>x<r.right+12&&x+w>r.left-12&&y<r.bottom+12&&y+hh>r.top-12))break}el.style.left=x.toFixed(0)+'px';el.style.top=y.toFixed(0)+'px'}
+function place(el){const prev=el.style.display;el.style.visibility='hidden';el.style.display='block';const w=el.offsetWidth||130,hh=el.offsetHeight||60;el.style.display=prev;el.style.visibility='';const W=innerWidth,H=innerHeight;const avoid=[$('bossBtn'),$('bPause'),$('bMute'),...(S&&S.mode==='novel'?[$('nTitle')]:[]),...['nNext','pCheer','prankBtn','teaBtn'].map($).filter(o=>o!==el&&o.style.display==='block')].map(e=>e.getBoundingClientRect());let x=8,y=8;for(let i=0;i<40;i++){x=8+Math.random()*Math.max(0,W-w-16);y=8+Math.random()*Math.max(0,H-hh-16);if(!avoid.some(r=>x<r.right+12&&x+w>r.left-12&&y<r.bottom+12&&y+hh>r.top-12))break}el.style.left=x.toFixed(0)+'px';el.style.top=y.toFixed(0)+'px'}
 function placeAll(){place($('nNext'));place($('pCheer'))}
 addEventListener('resize',()=>{if(S)placeAll()});
 $('nNext').addEventListener('click',nextPage);
