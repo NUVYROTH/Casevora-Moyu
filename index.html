@@ -708,8 +708,8 @@ function update(dt){
   if(S.napDay!==S.day&&S.day>=2&&S.t>DAY*5/9&&S.t<DAY-4&&S.boss.st==='idle'&&!busy()){S.napDay=S.day;if(Math.random()<.6){S.nap=8;S.drowsy=20;S.asleep=false;place($('wakeBtn'));note('14:00 了……阿瑋好睏，快連點保持清醒！',2.2)}}
   if(S.nap>0){S.nap-=dt;S.drowsy=Math.min(100,S.drowsy+22*dt);if(S.drowsy>=100&&!S.asleep){S.asleep=true;note('Zzz……阿瑋睡著了！快點叫醒他！',2)}if(S.nap<=0){const ok=!S.asleep;S.nap=0;S.asleep=false;S.drowsy=0;if(ok){unlock('nap');note('撐過午後瞌睡了！',1.4)}else note('阿瑋驚醒了……',1.4)}}
   if(S.monthDay!==S.day&&S.day===5&&S.t>DAY*.2&&S.boss.st==='idle'){S.monthDay=S.day;S.monthT=10;unlock('month');chat('組長：月底了，這一疊報表今天要。',3);sfx.yell();shake()}
-  if(S.evT===undefined)S.evT=rand(8,14);
-  if(!holi){S.evT-=dt;if(S.evT<=0){S.evT=rand(10,17);randomEvent()}}
+  if(S.evT===undefined)S.evT=rand(4,7);
+  if(!holi){S.evT-=dt;if(S.evT<=0)S.evT=randomEvent()?rand(8,11):.4}
   if(S.teaOn>0)S.teaOn-=dt;
   if(S.teaDay!==S.day&&S.t>DAY*.667){S.teaDay=S.day;if(Math.random()<.6){S.teaOn=4.5;place($('teaBtn'));note('同事：下午茶到了～要不要一杯？',3);tone(880,880,.1,.05,'triangle')}}
   if(S.t>=DAY&&S.boss.st==='idle'){return endDay()}
@@ -746,20 +746,20 @@ function update(dt){
     case'leave':if(B.t>=.35){if(B.big){B.big=false;B.tea=false;B.st='idle';B.t=0;B.next=999;note('老闆出現了！今天組長不會再來了。',3)}else if(B.wc){B.wc=false;B.ball=false;B.ballOk=false;B.pranked=false;B.re=false;$('bossG').classList.remove('sick');S.wc=15;S.wcBad=Math.random()<.25;toIdle(15)}else if(B.pranked){B.pranked=false;B.re=false;toIdle(4)}else if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
   }
 }
-function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.teaOn>0||S.away>0||busy()||S.nap>0||S.chickOn>0||S.bdayNext||S.printOn>0||S.bentoOn>0||S.t>DAY-3)return;
+function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.away>0||busy()||S.chickOn>0||S.bdayNext||S.printOn>0||S.bentoOn>0||S.t>DAY-2.5)return false;
   const ev=[['friday',S.friDay===S.day?0:(S.day===5?4:1)],['print',2],['nenkin',S.nenkinDone||S.day<3?0:1+.4*(S.day-3)],['bento',S.bentoDay===S.day?0:2],['call',S.callNext?0:1.5],['bday',S.bdayDone?0:.8],['crash',S.crashDay===S.day?0:1.2],['ball',S.ballDay===S.day||S.wc>0?0:1.2],['meet',S.meetDay===S.day?0:1.1],['ac',S.cold||S.acDay===S.day?0:1],['chicken',S.chickDay===S.day?0:1.2]];
   let tot=ev.reduce((a,e)=>a+e[1],0),r=Math.random()*tot,k='';for(const e of ev){r-=e[1];if(r<=0){k=e[0];break}}
   if(k==='friday'){S.friDay=S.day;unlock('friday');chat(S.day===5?'組長：今天禮拜五，這個禮拜做完再走！':'組長：這個禮拜做完再走！',3);S.stress=Math.min(100,S.stress+30);sfx.yell();shake()}
   else if(k==='print'){S.printOn=4.5;place($('printBtn'));tone(300,300,.15,.06,'square');setTimeout(()=>tone(300,300,.15,.06,'square'),220)}
   else if(k==='nenkin'){S.nenkinDone=true;unlock('nenkin');const m=Math.max(0,3-Math.floor(S.score)/700);chat(`組長：發年終了！阿瑋的年終是 ${m.toFixed(1)} 個月。${m<.5?'摸魚摸成這樣還想要年終？':m<1.5?'下次認真一點。':'嗯，還算認真。'}`,4);sfx.ding()}
   else if(k==='bento'){S.bentoDay=S.day;S.bentoOn=6;S.bento=0;$('bentoBtn').textContent='偷吃便當 0/8';place($('bentoBtn'));note('阿瑋：中午了，偷吃一下便當……',2)}
-  else if(k==='call'){S.callNext=true}
+  else if(k==='call'){S.callNext=true;chat('同事：組長在走廊講電話，好像開著擴音……',3)}
   else if(k==='bday'){S.bdayDone=true;S.bdayNext=true;chat('同事：今天是組長生日！蛋糕藏在門後，他來的時候一起唱生日快樂！',3.5)}
   else if(k==='ball')chatBall();
   else if(k==='meet'){S.meetDay=S.day;S.meet=8;S.nodT=0;S.nodN=0;S.pending=null;$('meetN').textContent='已點頭 0 次';chat('組長：所有人，現在去教室上教育訓練！',2.5);sfx.door()}
   else if(k==='ac'){S.acDay=S.day;S.cold=true;place($('acBtn'));note('有人把冷氣調到 18 度……阿瑋冷到發抖，減壓變一半！',2.6)}
   else if(k==='chicken'){S.chickDay=S.day;S.chickOn=5;place($('chickBtn'));chat('同事：團購雞排！要的在群組 +1',3)}
-  else if(k==='crash'){S.crashDay=S.day;S.crash=8;unlock('crash');S.crashN=0;S.pending=null;$('bsodN').textContent='連點這裡重新開機 0/10';noise(.3,400,.5);note('阿瑋：電腦當機了……',1.6)}}
+  else if(k==='crash'){S.crashDay=S.day;S.crash=8;unlock('crash');S.crashN=0;S.pending=null;$('bsodN').textContent='連點這裡重新開機 0/10';noise(.3,400,.5);note('阿瑋：電腦當機了……',1.6)};return true}
 function chatBall(){S.ballDay=S.day;S.ballNext=true;chat('同事：冰箱裡有一顆放了好幾天的丸子……組長來的時候請他吃？',3.5)}
 function reboot(){S.crash=0;$('bsod').hidden=true;tone(523,784,.25,.06,'triangle');note('電腦重開好了！',1.2)}
 function speed(){return Math.min(3.4,1+S.hits*.04)}
@@ -809,7 +809,7 @@ function showEnding(){S.phase='over';$('stamp').hidden=true;hush();$('hero').rem
   $('eText').textContent=win?'組長被抓了三次，只好乖乖寫檢討報告。阿瑋升上副組長，從此辦公室每天準時下班。':'阿瑋雖然升上副組長，但組長還是躲過了。明天繼續較量吧！';
   $('eScore').textContent=sc;$('eBest').textContent=best;$('ovEnd').hidden=false;sfx.ding()}
 function endBonus(){$('stamp').hidden=true;hush();$('hero').removeAttribute('transform');$('bossG').removeAttribute('transform');show('heroChair',true);monKey='';showDayEnd()}
-function nextDay(){S.cold=false;S.meet=0;S.nap=0;S.asleep=false;S.acWalk=0;S.stand=0;S.monthT=0;S.chickOn=0;S.bossOff=false;S.boss.big=false;S.wc=0;S.ballNext=false;S.boss.mad=false;$('bossG').classList.remove('sick');S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
+function nextDay(){S.evT=rand(4,7);S.cold=false;S.meet=0;S.nap=0;S.asleep=false;S.acWalk=0;S.stand=0;S.monthT=0;S.chickOn=0;S.bossOff=false;S.boss.big=false;S.wc=0;S.ballNext=false;S.boss.mad=false;$('bossG').classList.remove('sick');S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
 function gameOver(){
   S.phase='over';unlock('slap');hush();$('stamp').hidden=true;$('heroSay').hidden=true;
   const sc=Math.floor(S.score),nb=sc>best;if(nb){best=sc;try{localStorage.setItem('slackBest',best)}catch(e){}}
