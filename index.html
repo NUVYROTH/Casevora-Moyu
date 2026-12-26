@@ -393,7 +393,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
         <h1>上班摸魚大作戰</h1>
         <p class="muted">幫阿瑋上班偷玩偷看，別被經理抓到。</p>
         <ul>
-          <li>三種摸魚方式，要動手才會減壓：<b>看小說</b>要找「翻下一頁」按鈕來按，它每按一次就消失、在畫面任何地方重新出現，減壓低，經理最少來、預警最長、收拾最快。<b>玩小遊戲</b>要打中史萊姆，減壓中等，打越多史萊姆跑越快。<b>開派對</b>要一直找到處亂跳的乾杯按鈕，減壓最多，但經理最常來、預警最短、收拾最慢。</li>
+          <li>三種摸魚方式，要動手才會減壓：<b>看小說</b>會放輕音樂，要找「翻下一頁」按鈕來按，它每按一次就消失、在畫面任何地方重新出現，減壓低，經理最少來、預警最長、收拾最快。<b>玩小遊戲</b>要打中史萊姆，減壓中等，打越多史萊姆跑越快。<b>開派對</b>要一直找到處亂跳的乾杯按鈕，減壓最多，但經理最常來、預警最短、收拾最慢。</li>
           <li>聽到<b>腳步聲</b>、門縫出現<b>影子</b>、<b>門把轉動</b>，就是經理要來了。</li>
           <li>趕快按<b>老闆鍵</b>切到報表畫面。切換要一點點時間，別等門開了才按。</li>
           <li>經理站在門口時不能切回去。有時候他只是路過，有時候會<b>不出聲偷偷來</b>，走了也可能<b>殺回馬槍</b>。</li>
@@ -485,6 +485,16 @@ function music(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=6
     osc('square',ARP[(mStep)%8]*(bar%2?1.122:1),ARP[(mStep)%8]*(bar%2?1.122:1),t,spb*.8,.025,3000);
     mStep++;mNext+=spb}}
 function musicStop(){mNext=0}
+/* calm reading music: 76 BPM soft chords and a light pentatonic melody */
+const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],PENTA=[523.3,587.3,659.3,784,880];
+let cStep=0,cNext=0;
+function pad(f,t,dur,vol){const a=ac,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.6);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function calm(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=60/76;if(cNext<a.currentTime)cNext=a.currentTime+.05;
+  while(cNext<a.currentTime+.2){const t=cNext,b=cStep%4,bar=Math.floor(cStep/4)%4;
+    if(b===0)CH[bar].forEach(f=>pad(f/2,t,spb*4,.02));
+    if(b!==3&&Math.random()<.65){const f=PENTA[Math.floor(Math.random()*5)];osc('sine',f,f,t+(Math.random()<.3?spb/2:0),spb*1.2,.025)}
+    cStep++;cNext+=spb}}
+
 
 /* build monitor content */
 const SLIME=`<svg viewBox="0 0 60 50"><path d="M6 46 Q2 20 30 8 Q58 20 54 46 Z" fill="#7d5cff"/><ellipse cx="22" cy="18" rx="6" ry="4" fill="#a993ff"/><circle cx="22" cy="30" r="4" fill="#1d1340"/><circle cx="38" cy="30" r="4" fill="#1d1340"/><circle cx="23.5" cy="28.5" r="1.3" fill="#fff"/><circle cx="39.5" cy="28.5" r="1.3" fill="#fff"/><path d="M25 37 Q30 41 35 37" stroke="#1d1340" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
@@ -537,6 +547,7 @@ function update(dt){
   }else S.slime=-1;
   for(const [k,id] of [['pageCd','nNext'],['cheerCd','pCheer']]){if(S[k]>0){S[k]-=dt;if(S[k]<=0){S[k]=0;place($(id))}}}
   if(isSlack()&&S.mode==='party')music();else musicStop();
+  if(isSlack()&&S.mode==='novel')calm();else cNext=0;
   const B=S.boss;B.t+=dt;
   switch(B.st){
     case'idle':{const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
