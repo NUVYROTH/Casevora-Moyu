@@ -51,6 +51,10 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #stamp{position:absolute;left:5%;top:48%;transform:rotate(-12deg);border:5px solid var(--red);color:var(--red);background:rgba(255,255,255,.88);font-weight:900;font-size:clamp(30px,10vw,52px);line-height:1;padding:8px 16px 10px;border-radius:12px;text-align:center;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1)}
 #stamp small{display:block;font-size:14px;color:#7a0f14;margin-top:4px}
 #stamp[hidden]{display:none}
+#wcChip{position:absolute;right:3%;bottom:5%;pointer-events:none;z-index:4;background:#3a9d5d;color:#fff;font-weight:900;font-size:15px;padding:6px 12px;border-radius:999px;border:3px solid #fff;box-shadow:0 3px 0 #1f6b3a}
+#wcChip[hidden]{display:none}
+#bossG.sick{filter:sepia(.6) hue-rotate(60deg) saturate(2.2)}
+#ballBtn{min-height:52px;border:3px solid #fff;border-radius:14px;background:#a5672a;color:#fff;font-weight:900;font-size:17px;padding:0 16px;box-shadow:0 4px 0 #6b3f14,0 0 0 3px #a5672a}
 @keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0}}
 #mon{background:#2d3440;border-radius:16px;padding:8px;border:4px solid var(--panel)}
 .win{background:#fff;color:#1d2430;border-radius:8px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;transition:filter .1s}
@@ -94,6 +98,9 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 @keyframes chatIn{from{transform:translate(-50%,-30px);opacity:0}}
 #printBtn,#bentoBtn{min-height:48px;border:3px solid #fff;border-radius:14px;color:#fff;font-weight:900;font-size:16px;padding:0 14px}
 #printBtn{background:#4b5563;box-shadow:0 4px 0 #2b313b,0 0 0 3px #4b5563}#bentoBtn{background:#d9822b;box-shadow:0 4px 0 #8f5014,0 0 0 3px #d9822b}
+#bsod{position:absolute;inset:0;z-index:3;background:#1e5bd6;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:20px;font-weight:700;font-size:18px;cursor:pointer;user-select:none;-webkit-user-select:none}
+#bsod[hidden]{display:none}#bsod p{margin:4px 0}
+#bdayBtn{min-height:52px;border:3px solid #fff;border-radius:14px;background:#e84a8a;color:#fff;font-weight:900;font-size:17px;padding:0 16px;box-shadow:0 4px 0 #9c2259,0 0 0 3px #e84a8a}
 #teaBtn{min-height:48px;border:3px solid #fff;border-radius:14px;background:#a0522d;color:#fff;font-weight:900;font-size:16px;padding:0 14px;box-shadow:0 4px 0 #6b3416,0 0 0 3px #a0522d}
 #prankBtn{min-height:48px;border:3px solid #fff;border-radius:14px;background:#2fa58a;color:#fff;font-weight:900;font-size:16px;padding:0 14px;box-shadow:0 4px 0 #1b6b58,0 0 0 3px #2fa58a}
 #nNext{min-height:44px;border:3px solid #fff;border-radius:12px;background:#7a4b1d;color:#fff;font-weight:900;font-size:15px;padding:0 12px;box-shadow:0 4px 0 #4e2f10,0 0 0 3px #7a4b1d}
@@ -404,10 +411,12 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
       <div id="bubble" hidden></div>
       <div id="heroSay" hidden>組長……我就是小廢物。</div>
       <div id="stamp" hidden></div>
+      <div id="wcChip" hidden>組長上廁所中 15</div>
     </div>
 
     <section id="mon">
-      <div class="win" id="win">
+      <div class="win" id="win" style="position:relative">
+        <div id="bsod" hidden><p style="font-size:44px;margin:0">:(</p><p>電腦當機了</p><p id="bsodN">連點這裡重新開機 0/10</p></div>
         <div class="bar"><i></i><i></i><i></i><span id="wTitle">史萊姆打打樂</span></div>
         <div class="tabs" id="tabs"><button data-m="novel">看小說<small>減壓低・風險低</small></button><button data-m="game" class="on">玩小遊戲<small>減壓中・風險中</small></button><button data-m="party">開派對<small>減壓高・風險高</small></button></div>
         <div class="view" id="vGame"><div class="grid" id="grid"></div></div>
@@ -484,6 +493,8 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
   <button id="pCheer" class="floater">乾杯！</button>
   <button id="prankBtn" class="floater"></button>
   <button id="teaBtn" class="floater">下午茶：我要一杯</button>
+  <button id="ballBtn" class="floater">請組長吃丸子</button>
+  <button id="bdayBtn" class="floater">唱生日快樂！</button>
   <button id="printBtn" class="floater">印表機卡紙了：去修印表機</button>
   <button id="bentoBtn" class="floater">偷吃便當</button>
   <div id="chat" hidden><i>群</i><div><b>摸魚小組（7）</b><span id="chatMsg"></span></div></div>
@@ -589,13 +600,13 @@ fillSheet();
 function showPage(){const i=S.page%(9+EXTRA.length);if(i<9){$('nTitle').textContent=`《摸魚劍仙》第 ${i+1} 頁`;$('nText').textContent=NOVEL[i]}else{$('nTitle').textContent=`《摸魚劍仙》番外・阿瑋篇 第 ${i-8} 頁`;$('nText').textContent=EXTRA[i-9]}$('nPage').textContent=`已讀 ${S.page} 頁`}
 
 /* boss & game flow */
-function toIdle(extra){const D=diff(),B=S.boss;B.tea=false;B.st='idle';B.t=0;B.next=rand(D.gMin,D.gMax)+(extra||0)}
+function toIdle(extra){const D=diff(),B=S.boss;B.tea=false;B.bday=false;B.bdayOk=false;if(!B.wc){B.ball=false;B.ballOk=false}B.st='idle';B.t=0;B.next=rand(D.gMin,D.gMax)+(extra||0)}
 function chat(t,d){$('chatMsg').textContent=t;const c=$('chat');c.hidden=false;c.style.animation='none';void c.offsetWidth;c.style.animation='';S.chatT=d||2.5;tone(1320,1320,.06,.05,'sine');setTimeout(()=>tone(1760,1760,.08,.05,'sine'),90)}
 function note(t,d){const hs=$('heroSay');hs.textContent=t;hs.hidden=false;S.noteT=d||2.5}
 function say(t,loud){const b=$('bubble');b.textContent=t;b.classList.toggle('shout',!!loud);if(loud){b.style.animation='none';void b.offsetWidth;b.style.animation=''}b.hidden=false}
 function hush(){$('bubble').hidden=true;$('bubble').classList.remove('g')}
 function addStep(fade){const g=$('steps'),t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',rand(292,338).toFixed(0));t.setAttribute('y',rand(30,38).toFixed(0));t.textContent='咚';t.setAttribute('class','step');if(fade)t.setAttribute('opacity','.5');g.appendChild(t);setTimeout(()=>t.remove(),950)}
-function isSlack(){return S.screen==='slack'}
+function isSlack(){return S.screen==='slack'&&!(S.crash>0)}
 function caught(){
   S.dodges=0;S.boss.big=false;S.phase='caught';S.strikes=Math.min(5,S.strikes+1);S.cT=0;S.said=false;S.boss.st='caught';S.streak=0;S.slime=-1;S.slapped=false;
   const p=PEN[S.strikes-1];say(pick(p.say));
@@ -605,7 +616,7 @@ function caught(){
 function shake(){const w=$('sceneWrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
 function toggle(){
   if(S.phase==='bonus')return bonusTap();
-  if(S.phase!=='play')return;
+  if(S.phase!=='play'||S.crash>0)return;
   A();
   const target=(S.pending||S.screen)==='slack'?'work':'slack';
   S.pending=target;S.sw=target==='work'?MODE[S.mode].pack:.3;sfx.sw();
@@ -614,12 +625,13 @@ function update(dt){
   S.t+=dt;
   if(S.coT>0){S.coT+=dt;if(S.coT>.5&&!S.holiOn){S.holiOn=true;S.holiday=10;sfx.ding()}if(S.coT>2.9){S.coT=0;hush()}}
   if(S.holiday>0)S.holiday=Math.max(0,S.holiday-dt);
-  const holi=S.holiday>0||S.coT>0,away=S.away>0;
+  const holi=S.holiday>0||S.coT>0,away=S.away>0||S.crash>0;
   if(S.chatT>0){S.chatT-=dt;if(S.chatT<=0)$('chat').hidden=true}
   if(S.noteT>0){S.noteT-=dt;if(S.noteT<=0)$('heroSay').hidden=true}
   if(S.typeT>0)S.typeT-=dt;
   if(S.away>0){S.away-=dt;if(S.away<=0){S.away=0;note('阿瑋：印表機修好了，回座位！',1.6)}}
   if(S.printOn>0)S.printOn-=dt;
+  if(S.crash>0){S.crash-=dt;if(S.crash<=0)reboot()}
   if(S.bentoOn>0)S.bentoOn-=dt;
   if(S.evT===undefined)S.evT=rand(8,14);
   if(!holi){S.evT-=dt;if(S.evT<=0){S.evT=rand(10,17);randomEvent()}}
@@ -646,25 +658,32 @@ function update(dt){
   if(isSlack()&&S.mode==='game')gameMusic();else gNext=0;
   const B=S.boss;B.t+=dt;
   switch(B.st){
-    case'idle':{if(holi||S.bossOff)break;const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0;if(S.ally>0&&!B.fake){S.ally--;B.dur+=1.2;chat('@all 北七回來了',2.2)}}}break;
+    case'idle':{if(holi||S.bossOff)break;const M=isSlack()?MODE[S.mode]:MODE.game;if(S.wc>0){S.wc-=dt;if(S.wc<=0){S.wc=0;B.next=Math.min(B.next,rand(1,2.5));if(S.wcBad){S.angryDay=S.day;note('組長從廁所回來了……看起來超火大！今天他會來得更勤。',2.8)}else note('組長從廁所回來了。',1.6)}break}B.next-=dt/M.gap*(S.angryDay===S.day?1.4:1);if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0;if(S.bdayNext&&!B.fake){S.bdayNext=false;B.bday=true;B.bdayOk=false;B.dur=Math.max(B.dur,1.6);place($('bdayBtn'))}
+      else if(S.ballNext&&!B.fake){S.ballNext=false;B.ball=true;B.ballOk=false;B.dur=Math.max(B.dur,1.6);place($('ballBtn'))}
+      if(S.ally>0&&!B.fake){S.ally--;B.dur+=1.2;chat('@all 北七回來了',2.2)}}}break;
     case'tele':B.stepT-=dt;if(B.stepT<=0&&!B.sneak){B.stepT=B.dur/5;const v=.35+.65*Math.min(1,B.t/B.dur);sfx.step(v);addStep()}
       if(B.t>=B.dur){if(B.fake){B.st='pass';B.t=0;B.n=0;B.stepT=.3}else{B.st='open';B.t=0;B.s2=false;sfx.door();sfx.yell();shake();say('哩勒衝蝦!!!?',true)}}break;
     case'pass':B.stepT-=dt;if(B.stepT<=0&&B.n<3){B.n++;B.stepT=.3;sfx.step(.5-.13*B.n);addStep(true)}if(B.t>1.1)toIdle();break;
-    case'open':if(B.t>=.3){if(isSlack()&&!away)return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);B.pranked=false;S.prankOn=false;S.typeTaps=[];if(S.callNext&&!S.away){S.callNext=false;B.call=true}
+    case'open':if(B.t>=.3){if(isSlack()&&!away&&!B.bdayOk&&!B.ballOk)return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);B.pranked=false;S.prankOn=false;S.typeTaps=[];if(S.callNext&&!S.away){S.callNext=false;B.call=true}
       S.dodges=(S.dodges||0)+1;if(S.dodges>=3&&!(S.ally>0)){S.ally=3;S.dodges=0;chat('@all 我坐門口，北七一動就在群組講',3)}
       if(!B.tea&&Math.random()<.05){B.big=true;B.dur=2.3;S.bossOff=true}else if(Math.random()<.35){S.prankOn=true;S.prank=Math.floor(Math.random()*PRANKS.length);$('prankBtn').textContent=PRANKS[S.prank].btn;place($('prankBtn'))}}break;
-    case'stay':if(isSlack()&&!S.away)return caught();if(!B.s2&&B.t>(B.big?.6:.9)){B.s2=true;if(S.away>0){say('阿瑋人呢？算了。');B.dur=B.t+1.2;B.pranked=true}else if(B.call){B.call=false;say('（擴音）老婆，我今天會晚點回家……',true);setTimeout(()=>{if(S.boss.st==='stay')say('……咳，沒事。你們繼續。')},1500);B.dur=B.t+2.6;B.pranked=true;S.prankOn=false}else if(B.big)say('老、老闆……我馬上回去工作！');else if(B.tea)say('我也要一杯！');else if(Math.random()<.45){say(pick(LOUD_SAY),true);sfx.yell()}else say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();S.prankOn=false;if(S.ally>0&&!B.big)chat('@all 北七走了',2)}break;
-    case'leave':if(B.t>=.35){if(B.big){B.big=false;B.tea=false;B.st='idle';B.t=0;B.next=999;note('老闆出現了！今天組長不會再來了。',3)}else if(B.pranked){B.pranked=false;B.re=false;toIdle(4)}else if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
+    case'stay':if(isSlack()&&!S.away&&!B.bdayOk&&!B.ballOk)return caught();if(!B.s2&&B.t>(B.big?.6:.9)){B.s2=true;if(B.ballOk){say('嗯，好吃……咦？肚子……',true);noise(.5,120,.4);$('bossG').classList.add('sick');setTimeout(()=>{if(S.boss.st==='stay')say('我、我去一下廁所！',true)},1100);B.dur=B.t+2.2;B.pranked=true;B.wc=true;S.prankOn=false;add(60)}else if(B.bdayOk){say('你們……記得我生日？嗚嗚……謝謝大家！',true);B.dur=B.t+2.4;B.pranked=true;S.prankOn=false;add(80)}else if(S.crash>0){say('電腦又當機？……叫 IT 來看一下。');B.dur=B.t+1.3;B.pranked=true}else if(S.away>0){say('阿瑋人呢？算了。');B.dur=B.t+1.2;B.pranked=true}else if(B.call){B.call=false;say('（擴音）老婆，我今天會晚點回家……',true);setTimeout(()=>{if(S.boss.st==='stay')say('……咳，沒事。你們繼續。')},1500);B.dur=B.t+2.6;B.pranked=true;S.prankOn=false}else if(B.big)say('老、老闆……我馬上回去工作！');else if(B.tea)say('我也要一杯！');else if(S.angryDay===S.day&&!B.mad){B.mad=true;say('剛剛那顆丸子是誰給的！？',true);sfx.yell()}else if(Math.random()<.45){say(pick(LOUD_SAY),true);sfx.yell()}else say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();S.prankOn=false;if(S.ally>0&&!B.big)chat('@all 北七走了',2)}break;
+    case'leave':if(B.t>=.35){if(B.big){B.big=false;B.tea=false;B.st='idle';B.t=0;B.next=999;note('老闆出現了！今天組長不會再來了。',3)}else if(B.wc){B.wc=false;B.ball=false;B.ballOk=false;B.pranked=false;B.re=false;$('bossG').classList.remove('sick');S.wc=15;S.wcBad=Math.random()<.25;toIdle(15)}else if(B.pranked){B.pranked=false;B.re=false;toIdle(4)}else if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
   }
 }
-function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.teaOn>0||S.away>0||S.printOn>0||S.bentoOn>0||S.t>DAY-3)return;
-  const ev=[['friday',S.friDay===S.day?0:(S.day===5?4:1)],['print',2],['nenkin',S.nenkinDone||S.day<3?0:1+.4*(S.day-3)],['bento',S.bentoDay===S.day?0:2],['call',S.callNext?0:1.5]];
+function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.teaOn>0||S.away>0||S.crash>0||S.bdayNext||S.printOn>0||S.bentoOn>0||S.t>DAY-3)return;
+  const ev=[['friday',S.friDay===S.day?0:(S.day===5?4:1)],['print',2],['nenkin',S.nenkinDone||S.day<3?0:1+.4*(S.day-3)],['bento',S.bentoDay===S.day?0:2],['call',S.callNext?0:1.5],['bday',S.bdayDone?0:.8],['crash',S.crashDay===S.day?0:1.2],['ball',S.ballDay===S.day||S.wc>0?0:1.2]];
   let tot=ev.reduce((a,e)=>a+e[1],0),r=Math.random()*tot,k='';for(const e of ev){r-=e[1];if(r<=0){k=e[0];break}}
   if(k==='friday'){S.friDay=S.day;chat(S.day===5?'組長：今天禮拜五，這個禮拜做完再走！':'組長：這個禮拜做完再走！',3);S.stress=Math.min(100,S.stress+30);sfx.yell();shake()}
   else if(k==='print'){S.printOn=4.5;place($('printBtn'));tone(300,300,.15,.06,'square');setTimeout(()=>tone(300,300,.15,.06,'square'),220)}
   else if(k==='nenkin'){S.nenkinDone=true;const m=Math.max(0,3-Math.floor(S.score)/700);chat(`組長：發年終了！阿瑋的年終是 ${m.toFixed(1)} 個月。${m<.5?'摸魚摸成這樣還想要年終？':m<1.5?'下次認真一點。':'嗯，還算認真。'}`,4);sfx.ding()}
   else if(k==='bento'){S.bentoDay=S.day;S.bentoOn=6;S.bento=0;$('bentoBtn').textContent='偷吃便當 0/8';place($('bentoBtn'));note('阿瑋：中午了，偷吃一下便當……',2)}
-  else if(k==='call'){S.callNext=true}}
+  else if(k==='call'){S.callNext=true}
+  else if(k==='bday'){S.bdayDone=true;S.bdayNext=true;chat('同事：今天是組長生日！蛋糕藏在門後，他來的時候一起唱生日快樂！',3.5)}
+  else if(k==='ball')chatBall();
+  else if(k==='crash'){S.crashDay=S.day;S.crash=8;S.crashN=0;S.pending=null;$('bsodN').textContent='連點這裡重新開機 0/10';noise(.3,400,.5);note('阿瑋：電腦當機了……',1.6)}}
+function chatBall(){S.ballDay=S.day;S.ballNext=true;chat('同事：冰箱裡有一顆放了好幾天的丸子……組長來的時候請他吃？',3.5)}
+function reboot(){S.crash=0;$('bsod').hidden=true;tone(523,784,.25,.06,'triangle');note('電腦重開好了！',1.2)}
 function speed(){return Math.min(3.4,1+S.hits*.04)}
 function relieve(){S.stress=Math.max(0,S.stress-MODE[S.mode].relief)}
 function add(v){if(S.holiday>0)v*=2;S.score+=v;S.dayScore+=v}
@@ -711,7 +730,7 @@ function showEnding(){S.phase='over';$('stamp').hidden=true;hush();$('hero').rem
   $('eText').textContent=win?'組長被抓了三次，只好乖乖寫檢討報告。阿瑋升上副組長，從此辦公室每天準時下班。':'阿瑋雖然升上副組長，但組長還是躲過了。明天繼續較量吧！';
   $('eScore').textContent=sc;$('eBest').textContent=best;$('ovEnd').hidden=false;sfx.ding()}
 function endBonus(){$('stamp').hidden=true;hush();$('hero').removeAttribute('transform');$('bossG').removeAttribute('transform');show('heroChair',true);monKey='';showDayEnd()}
-function nextDay(){S.bossOff=false;S.boss.big=false;S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
+function nextDay(){S.bossOff=false;S.boss.big=false;S.wc=0;S.ballNext=false;S.boss.mad=false;$('bossG').classList.remove('sick');S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
 function gameOver(){
   S.phase='over';hush();$('stamp').hidden=true;$('heroSay').hidden=true;
   const sc=Math.floor(S.score),nb=sc>best;if(nb){best=sc;try{localStorage.setItem('slackBest',best)}catch(e){}}
@@ -785,13 +804,17 @@ function render(){
   holes.forEach((h,i)=>h.classList.toggle('up',i===S.slime));
   if(S.screen==='slack'&&S.mode==='game')$('wTitle').textContent=`史萊姆打打樂　速度 x${speed().toFixed(1)}`;
   if(S.phase!=='play'&&S.phase!=='pause'&&S.phase!=='code'&&S.phase!=='diary')$('chat').hidden=true;
+  $('bsod').hidden=!(S.crash>0&&S.phase==='play');
+  $('ballBtn').style.display=S.phase==='play'&&B.ball&&!B.ballOk&&['tele','open','stay'].includes(B.st)?'block':'none';
+  $('wcChip').hidden=!(S.wc>0&&S.phase==='play');if(S.wc>0)$('wcChip').textContent='組長上廁所中 '+Math.ceil(S.wc);
+  $('bdayBtn').style.display=S.phase==='play'&&B.bday&&!B.bdayOk&&['tele','open','stay'].includes(B.st)?'block':'none';
   $('printBtn').style.display=S.phase==='play'&&S.printOn>0&&!(S.away>0)?'block':'none';
   $('bentoBtn').style.display=S.phase==='play'&&S.bentoOn>0?'block':'none';
   show('hero',!(S.away>0)||S.phase!=='play');
   $('teaBtn').style.display=S.phase==='play'&&S.teaOn>0?'block':'none';
   show('typeTxt',S.typeT>0&&S.phase==='play');show('bigBoss',!!B.big&&(B.st==='stay'||B.st==='leave'));
   $('prankBtn').style.display=S.phase==='play'&&S.prankOn&&B.st==='stay'?'block':'none';
-  const fOK=S.phase==='play'&&S.screen==='slack'&&!S.pending;
+  const fOK=S.phase==='play'&&S.screen==='slack'&&!S.pending&&!(S.crash>0);
   $('nNext').style.display=fOK&&S.mode==='novel'&&!(S.pageCd>0)?'block':'none';
   $('pCheer').style.display=fOK&&S.mode==='party'&&!(S.cheerCd>0)?'block':'none';
 }
@@ -803,6 +826,9 @@ addEventListener('pointerdown',()=>A(),true);addEventListener('keydown',()=>A(),
 $('bossBtn').addEventListener('click',toggle);
 $('clockHit').addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='play'||S.screen!=='work'||S.pending||S.boss.st!=='idle'||S.coT>0||S.holiday>0||S.holiDay===S.day)return;A();const now=performance.now();S.taps=(S.taps||[]).filter(t=>now-t<4000);S.taps.push(now);tone(1200,1200,.04,.03,'square');
   if(S.taps.length>=7){S.taps=[];S.holiDay=S.day;S.coT=.001;S.holiOn=false;S.boss.next+=4;sfx.door();say('今天組長不在，大家放假！');$('bubble').classList.add('g')}});
+$('ballBtn').addEventListener('click',()=>{const B=S.boss;if(S.phase!=='play'||!B.ball||B.ballOk)return;A();B.ballOk=true;tone(392,330,.2,.06,'triangle');note('阿瑋：組長，吃顆丸子吧！',1.6)});
+$('bdayBtn').addEventListener('click',()=>{const B=S.boss;if(S.phase!=='play'||!B.bday||B.bdayOk)return;A();B.bdayOk=true;[523,523,587,523,698,659].forEach((f,i)=>setTimeout(()=>tone(f,f,.28,.07,'triangle'),i*300));note('大家：祝你生日快樂～',2.2)});
+$('bsod').addEventListener('pointerdown',()=>{if(S.phase!=='play'||!(S.crash>0))return;S.crashN++;tone(200+S.crashN*40,200+S.crashN*40,.05,.04,'square');$('bsodN').textContent=`連點這裡重新開機 ${S.crashN}/10`;if(S.crashN>=10)reboot()});
 $('printBtn').addEventListener('click',()=>{if(S.phase!=='play'||!(S.printOn>0))return;A();S.printOn=0;S.away=5;note('阿瑋去修印表機了（5 秒）',2)});
 $('bentoBtn').addEventListener('click',()=>{if(S.phase!=='play'||!(S.bentoOn>0))return;A();S.bento++;S.stress=Math.max(0,S.stress-5);noise(.05,1500,.2,'bandpass');
   if(S.bento===1){const B=S.boss;if(B.st==='idle')B.next=Math.min(B.next,rand(1.5,3))}
@@ -838,7 +864,7 @@ $('grid').addEventListener('pointerdown',e=>{
 });
 function nextPage(){if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='novel'||S.pageCd>0)return;S.page++;S.pageCd=.45;S.fT=0;const pts=Math.round(8*mult());add(pts);relieve();sfx.page();showPage();fpop($('nNext'),pts)}
 function fpop(el,pts){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='fpop';s.textContent='+'+pts;s.style.left=(r.left+r.width/2-16)+'px';s.style.top=(r.top-6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),650)}
-function place(el){const prev=el.style.display;el.style.visibility='hidden';el.style.display='block';const w=el.offsetWidth||130,hh=el.offsetHeight||60;el.style.display=prev;el.style.visibility='';const W=innerWidth,H=innerHeight;const avoid=[$('bossBtn'),$('bPause'),$('bMute'),...(S&&S.mode==='novel'?[$('nTitle')]:[]),...['nNext','pCheer','prankBtn','teaBtn','printBtn','bentoBtn'].map($).filter(o=>o!==el&&o.style.display==='block')].map(e=>e.getBoundingClientRect());let x=8,y=8;for(let i=0;i<40;i++){x=8+Math.random()*Math.max(0,W-w-16);y=8+Math.random()*Math.max(0,H-hh-16);if(!avoid.some(r=>x<r.right+12&&x+w>r.left-12&&y<r.bottom+12&&y+hh>r.top-12))break}el.style.left=x.toFixed(0)+'px';el.style.top=y.toFixed(0)+'px'}
+function place(el){const prev=el.style.display;el.style.visibility='hidden';el.style.display='block';const w=el.offsetWidth||130,hh=el.offsetHeight||60;el.style.display=prev;el.style.visibility='';const W=innerWidth,H=innerHeight;const avoid=[$('bossBtn'),$('bPause'),$('bMute'),...(S&&S.mode==='novel'?[$('nTitle')]:[]),...['nNext','pCheer','prankBtn','teaBtn','printBtn','bentoBtn','bdayBtn','ballBtn'].map($).filter(o=>o!==el&&o.style.display==='block')].map(e=>e.getBoundingClientRect());let x=8,y=8;for(let i=0;i<40;i++){x=8+Math.random()*Math.max(0,W-w-16);y=8+Math.random()*Math.max(0,H-hh-16);if(!avoid.some(r=>x<r.right+12&&x+w>r.left-12&&y<r.bottom+12&&y+hh>r.top-12))break}el.style.left=x.toFixed(0)+'px';el.style.top=y.toFixed(0)+'px'}
 function placeAll(){place($('nNext'));place($('pCheer'))}
 addEventListener('resize',()=>{if(S)placeAll()});
 $('nNext').addEventListener('click',nextPage);
