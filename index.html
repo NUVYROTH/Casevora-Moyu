@@ -45,6 +45,9 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #heroSay{position:absolute;left:6%;top:6%;max-width:46%;background:#fff;color:#c41f30;font-weight:900;font-size:clamp(15px,4vw,20px);line-height:1.3;border-radius:14px;padding:8px 12px;border:3px solid #c41f30;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #heroSay::after{content:"";position:absolute;left:40%;bottom:-14px;border:8px solid transparent;border-top:12px solid #c41f30}
 #heroSay[hidden]{display:none}
+#heroSay.r{left:auto;right:4%}
+#bubble.g{background:#e8fff6;border-color:#2fa58a;color:#1b6b58}#bubble.g::after{border-left-color:#2fa58a}
+#bubble.l{right:auto;left:3%;top:auto;bottom:5%}#stamp.b{left:40%;top:6%}#bubble.l::after{display:none}
 #stamp{position:absolute;left:5%;top:48%;transform:rotate(-12deg);border:5px solid var(--red);color:var(--red);background:rgba(255,255,255,.88);font-weight:900;font-size:clamp(30px,10vw,52px);line-height:1;padding:8px 16px 10px;border-radius:12px;text-align:center;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1)}
 #stamp small{display:block;font-size:14px;color:#7a0f14;margin-top:4px}
 #stamp[hidden]{display:none}
@@ -84,6 +87,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #nPage{font-size:13px;color:#7a6a55}
 .floater{position:fixed;z-index:4;left:-999px;top:0;display:none;animation:popIn .15s}
 @keyframes popIn{from{transform:scale(.4);opacity:0}}
+#prankBtn{min-height:48px;border:3px solid #fff;border-radius:14px;background:#2fa58a;color:#fff;font-weight:900;font-size:16px;padding:0 14px;box-shadow:0 4px 0 #1b6b58,0 0 0 3px #2fa58a}
 #nNext{min-height:44px;border:3px solid #fff;border-radius:12px;background:#7a4b1d;color:#fff;font-weight:900;font-size:15px;padding:0 12px;box-shadow:0 4px 0 #4e2f10,0 0 0 3px #7a4b1d}
 .fpop{position:fixed;z-index:4;font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 #1d2430,0 0 6px #1d2430;pointer-events:none;animation:rise2 .6s forwards}
 @keyframes rise2{to{transform:translateY(-26px);opacity:0}}
@@ -226,6 +230,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
           <circle r="1.8" fill="#3b3b3b"/>
           <line id="hh" x1="0" y1="0" x2="0" y2="-9" stroke="#3b3b3b" stroke-width="3" stroke-linecap="round"/>
           <line id="mh" x1="0" y1="0" x2="0" y2="-14" stroke="#c41f30" stroke-width="2" stroke-linecap="round"/>
+          <circle id="clockHit" r="24" fill="#fff" fill-opacity="0" style="cursor:pointer"/>
         </g>
         <!-- door frame + corridor -->
         <rect x="280" y="40" width="80" height="160" fill="#7a4a2a"/>
@@ -265,12 +270,29 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
             <ellipse cx="307" cy="100" rx="4" ry="2.5" fill="#e8665a" opacity=".6"/><ellipse cx="333" cy="100" rx="4" ry="2.5" fill="#e8665a" opacity=".6"/>
             <path d="M331 64 l5 5 M336 64 l-5 5 M333.5 62 v9 M329 66.5 h9" stroke="#d6312b" stroke-width="1.6"/>
           </g>
+          <g id="bHappy" style="display:none">
+            <path d="M307 86 Q312 80 317 86 M323 86 Q328 80 333 86" stroke="#2b2522" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M311 101 Q320 113 329 101 Z" fill="#5a1f1f"/>
+            <ellipse cx="307" cy="97" rx="4" ry="2.5" fill="#e8665a" opacity=".5"/><ellipse cx="333" cy="97" rx="4" ry="2.5" fill="#e8665a" opacity=".5"/>
+          </g>
           <g id="bArm">
             <rect x="344" y="148" width="11" height="18" rx="4" fill="#b51f2f"/>
             <rect x="344" y="163" width="11" height="3" fill="#f2c230"/>
             <rect x="345.5" y="166" width="8" height="26" rx="4" fill="#e6b68e"/>
             <circle cx="349.5" cy="195" r="5.5" fill="#e6b68e"/>
           </g>
+        </g>
+        <g id="coG" style="display:none">
+          <rect x="313" y="118" width="14" height="22" fill="#f0c9a6"/>
+          <path d="M292 202 L294 150 Q320 136 346 150 L348 202 Z" fill="#2fa58a"/>
+          <path d="M312 140 L320 152 L328 140 Z" fill="#fff"/>
+          <rect x="287" y="150" width="9" height="40" rx="4.5" fill="#2fa58a"/><circle cx="291.5" cy="193" r="5.5" fill="#f6cfae"/>
+          <circle cx="320" cy="96" r="25" fill="#f6cfae"/>
+          <path d="M295 98 Q293 66 320 66 Q347 66 345 98 Q341 80 320 80 Q301 80 295 98 Z" fill="#6b4226"/>
+          <path d="M309 95 Q313 90 317 95 M323 95 Q327 90 331 95" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M310 104 Q320 116 330 104 Z" fill="#7a2a2a"/>
+          <ellipse cx="306" cy="103" rx="4" ry="2.5" fill="#f29b8b" opacity=".5"/><ellipse cx="334" cy="103" rx="4" ry="2.5" fill="#f29b8b" opacity=".5"/>
+          <g id="coArm"><rect x="344" y="116" width="9" height="38" rx="4.5" fill="#2fa58a"/><circle cx="348.5" cy="114" r="6" fill="#f6cfae"/></g>
         </g>
         <!-- light gap and shadow under door -->
         <rect id="gap" x="288" y="199" width="64" height="2.5" fill="#ffe08a" opacity="0"/>
@@ -289,7 +311,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
         <g id="steps" font-size="13" font-weight="900" fill="#6b3f1e"></g>
         <!-- hero -->
         <g id="hero">
-          <rect x="92" y="118" width="76" height="92" rx="12" fill="#39404d"/>
+          <rect id="heroChair" x="92" y="118" width="76" height="92" rx="12" fill="#39404d"/>
           <rect x="122" y="134" width="16" height="26" fill="#eec3a0"/>
           <path d="M86 214 Q88 166 130 158 Q172 166 174 214 Z" fill="#c41f30"/>
           <path d="M118 157 L130 178 L142 157 Z" fill="#17171a"/>
@@ -428,6 +450,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
   </div>
   <button id="nNext" class="floater">翻下一頁</button>
   <button id="pCheer" class="floater">乾杯！</button>
+  <button id="prankBtn" class="floater"></button>
 </main>
 
 <script>
@@ -453,6 +476,15 @@ const PEN=[
  {k:'出局',say:['阿瑋！給我出去！']}
 ];
 const MODE={novel:{relief:4,pack:.2,gap:1.45,tele:1.3,name:'翻一頁'},game:{relief:6,pack:.3,gap:1,tele:1,name:'打中一隻'},party:{relief:10,pack:.75,gap:.6,tele:.7,name:'乾杯一次'}};
+const EXTRA=[
+ '番外篇開始了。九州之外，有一間名叫「摸魚宗」的小公司，裡面坐著七位弟子，其中最會躲的，叫做阿瑋。',
+ '阿瑋的法寶是一副細框圓眼鏡。據說戴上它，能在腳步聲響起前零點三秒，看見門縫下的影子。',
+ '宗主是一位方臉長老，眉毛永遠打結，嘴角永遠往下。他推門的口頭禪只有一句：「哩勒衝蝦!!!?」',
+ '某天，長老閉關三日。阿瑋帶著六位師兄弟，在宗門裡開了一場派對，連史萊姆都跟著跳起舞來。',
+ '第四天清晨，門把輕輕轉動。阿瑋在一念之間，把派對變成報表，把話本變成會議記錄，連殘影都沒留下。',
+ '長老環顧四周，滿意地點頭：「大家都很認真嘛。」他轉身離開時，阿瑋終於明白，真正的修行，是準時下班。（番外完）'
+];
+const PRANKS=[{btn:'惡作劇：放貓咪影片給他看',say:'……這隻好可愛。'},{btn:'惡作劇：跟他說老闆在找他',say:'什麼！老闆找我？我馬上去！'},{btn:'惡作劇：放生日快樂歌',say:'今天不是我生日啦……'},{btn:'惡作劇：報表標題寫「經理最帥」',say:'嗯……做得好，繼續。'}];
 const OK_SAY=['進來找我一下。','我知道你們7個都在摸魚。','進來找我一下。','我知道你們7個都在摸魚。','嗯……','阿瑋今天很認真嘛。','……繼續。','報表下班前給我。','冷氣是不是太冷？'];
 const RANKS=[[0,'見習摸魚員'],[400,'摸魚專員'],[1200,'資深摸魚師'],[2800,'摸魚經理'],[5000,'摸魚之神']];
 const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -507,12 +539,12 @@ function fillSheet(){
   $('chart').innerHTML=rows.map(r=>`<i style="height:${Math.round(r[1]/2200*100)}%"></i>`).join('');
 }
 fillSheet();
-function showPage(){$('nTitle').textContent=`《摸魚劍仙》第 ${S.page%NOVEL.length+1} 頁`;$('nText').textContent=NOVEL[S.page%NOVEL.length];$('nPage').textContent=`已讀 ${S.page} 頁`}
+function showPage(){const i=S.page%(9+EXTRA.length);if(i<9){$('nTitle').textContent=`《摸魚劍仙》第 ${i+1} 頁`;$('nText').textContent=NOVEL[i]}else{$('nTitle').textContent=`《摸魚劍仙》番外・阿瑋篇 第 ${i-8} 頁`;$('nText').textContent=EXTRA[i-9]}$('nPage').textContent=`已讀 ${S.page} 頁`}
 
 /* boss & game flow */
 function toIdle(extra){const D=diff(),B=S.boss;B.st='idle';B.t=0;B.next=rand(D.gMin,D.gMax)+(extra||0)}
 function say(t,loud){const b=$('bubble');b.textContent=t;b.classList.toggle('shout',!!loud);if(loud){b.style.animation='none';void b.offsetWidth;b.style.animation=''}b.hidden=false}
-function hush(){$('bubble').hidden=true}
+function hush(){$('bubble').hidden=true;$('bubble').classList.remove('g')}
 function addStep(fade){const g=$('steps'),t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',rand(292,338).toFixed(0));t.setAttribute('y',rand(30,38).toFixed(0));t.textContent='咚';t.setAttribute('class','step');if(fade)t.setAttribute('opacity','.5');g.appendChild(t);setTimeout(()=>t.remove(),950)}
 function isSlack(){return S.screen==='slack'}
 function caught(){
@@ -523,6 +555,7 @@ function caught(){
 }
 function shake(){const w=$('sceneWrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
 function toggle(){
+  if(S.phase==='bonus')return bonusTap();
   if(S.phase!=='play')return;
   A();
   const target=(S.pending||S.screen)==='slack'?'work':'slack';
@@ -530,11 +563,14 @@ function toggle(){
 }
 function update(dt){
   S.t+=dt;
+  if(S.coT>0){S.coT+=dt;if(S.coT>.5&&!S.holiOn){S.holiOn=true;S.holiday=10;sfx.ding()}if(S.coT>2.9){S.coT=0;hush()}}
+  if(S.holiday>0)S.holiday=Math.max(0,S.holiday-dt);
+  const holi=S.holiday>0||S.coT>0;
   if(S.t>=DAY&&S.boss.st==='idle'){return endDay()}
   if(S.pending){S.sw-=dt;if(S.sw<=0){S.screen=S.pending;S.pending=null;if(S.screen==='slack')S.streak=0;else fillSheet()}}
   const inRoom=S.boss.st==='open'||S.boss.st==='stay';
-  if(S.screen==='work'&&!S.pending){S.stress=Math.min(inRoom?95:100,S.stress+diff().stress*dt);if(S.stress>=100){S.pending='slack';S.sw=.3;S.thinkT=1.6;sfx.sw()}}
-  if(isSlack()&&!S.pending)S.stress=Math.min(100,S.stress+diff().idle*dt);
+  if(!holi&&S.screen==='work'&&!S.pending){S.stress=Math.min(inRoom?95:100,S.stress+diff().stress*dt);if(S.stress>=100){S.pending='slack';S.sw=.3;S.thinkT=1.6;sfx.sw()}}
+  if(!holi&&isSlack()&&!S.pending)S.stress=Math.min(100,S.stress+diff().idle*dt);
   if(isSlack()&&!S.pending&&(S.mode==='novel'&&!(S.pageCd>0)||S.mode==='party'&&!(S.cheerCd>0))){S.fT=(S.fT||0)+dt;if(S.fT>diff().hop){S.fT=0;place($(S.mode==='novel'?'nNext':'pCheer'))}}
   S.thinkT=Math.max(0,S.thinkT-dt);
   if(isSlack()&&!S.pending){
@@ -550,18 +586,18 @@ function update(dt){
   if(isSlack()&&S.mode==='novel')calm();else cNext=0;
   const B=S.boss;B.t+=dt;
   switch(B.st){
-    case'idle':{const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
+    case'idle':{if(holi)break;const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
     case'tele':B.stepT-=dt;if(B.stepT<=0&&!B.sneak){B.stepT=B.dur/5;const v=.35+.65*Math.min(1,B.t/B.dur);sfx.step(v);addStep()}
       if(B.t>=B.dur){if(B.fake){B.st='pass';B.t=0;B.n=0;B.stepT=.3}else{B.st='open';B.t=0;B.s2=false;sfx.door();sfx.yell();shake();say('哩勒衝蝦!!!?',true)}}break;
     case'pass':B.stepT-=dt;if(B.stepT<=0&&B.n<3){B.n++;B.stepT=.3;sfx.step(.5-.13*B.n);addStep(true)}if(B.t>1.1)toIdle();break;
-    case'open':if(B.t>=.3){if(isSlack())return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax)}break;
-    case'stay':if(isSlack())return caught();if(!B.s2&&B.t>.9){B.s2=true;say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();}break;
-    case'leave':if(B.t>=.35){if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
+    case'open':if(B.t>=.3){if(isSlack())return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);B.pranked=false;S.prankOn=false;if(Math.random()<.35){S.prankOn=true;S.prank=Math.floor(Math.random()*PRANKS.length);$('prankBtn').textContent=PRANKS[S.prank].btn;place($('prankBtn'))}}break;
+    case'stay':if(isSlack())return caught();if(!B.s2&&B.t>.9){B.s2=true;say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();S.prankOn=false}break;
+    case'leave':if(B.t>=.35){if(B.pranked){B.pranked=false;B.re=false;toIdle(4)}else if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
   }
 }
 function speed(){return Math.min(3.4,1+S.hits*.04)}
 function relieve(){S.stress=Math.max(0,S.stress-MODE[S.mode].relief)}
-function add(v){S.score+=v;S.dayScore+=v}
+function add(v){if(S.holiday>0)v*=2;S.score+=v;S.dayScore+=v}
 function updCaught(dt){
   S.cT+=dt;const c=S.cT;
   if(S.strikes>=4){
@@ -578,12 +614,26 @@ function updCaught(dt){
   }
 }
 function endDay(){
+  if(S.day===3&&!S.bonusDone)return startBonus();
+  showDayEnd()}
+function showDayEnd(){
   S.phase='dayend';sfx.ding();hush();
   $('dTitle').textContent=`下班啦！第 ${S.day} 天結束`;
   $('dToday').textContent=Math.floor(S.dayScore);$('dTotal').textContent=Math.floor(S.score);$('dStrikes').textContent=S.strikes;
   $('dNext').textContent=S.strikes>=3?'已經記小過了，再被抓一次就出局。':`明天經理會更常巡房，預警更短，也更常偷偷來。`;
   $('ovDay').hidden=false;
 }
+function startBonus(){S.phase='bonus';S.bonusDone=true;S.bT=0;S.bTries=3;S.bSlack=false;S.bFlip=1.4;S.bRes=null;S.bEnd=0;S.prankOn=false;hush();
+  const hs=$('heroSay');hs.textContent='撐過三天了！換我當主管，來抓經理摸魚！';hs.hidden=false;sfx.ding()}
+function updBonus(dt){S.bT+=dt;
+  if(S.bT>2.4)$('heroSay').hidden=true;
+  if(S.bRes===null){if(S.bT<2.4)return;S.bFlip-=dt;if(S.bFlip<=0){S.bSlack=!S.bSlack;S.bFlip=S.bSlack?rand(.55,.95):rand(.8,1.7);if(S.bSlack)say('嘿嘿，偷玩一下手機～');else hush()}
+    if(S.bT>18){S.bRes='miss';say('哼，你抓不到我的。')}}
+  else{S.bEnd+=dt;if(S.bEnd>3)endBonus()}}
+function bonusTap(){A();if(S.bRes!==null||S.bT<2.4)return;sfx.door();
+  if(S.bSlack){S.bRes='win';add(300);say('經理：我就是小廢物。');const st=$('stamp');st.innerHTML='抓到經理<small>摸魚分 +300</small>';st.hidden=false;sfx.ding();shake()}
+  else{S.bTries--;say(S.bTries>0?`我在認真工作啊？（還有 ${S.bTries} 次）`:'我一直都很認真。');if(S.bTries<=0)S.bRes='miss'}}
+function endBonus(){$('stamp').hidden=true;hush();$('hero').removeAttribute('transform');$('bossG').removeAttribute('transform');show('heroChair',true);monKey='';showDayEnd()}
 function nextDay(){S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
 function gameOver(){
   S.phase='over';hush();$('stamp').hidden=true;$('heroSay').hidden=true;
@@ -606,15 +656,19 @@ function render(){
   $('hClock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
   $('mh').setAttribute('transform',`rotate(${mm*6})`);$('hh').setAttribute('transform',`rotate(${(hh%12)*30+mm/2})`);
   $('hScore').textContent=Math.floor(S.score);
-  $('hMult').textContent=isSlack()&&S.phase==='play'?`x${mult().toFixed(1)}`:'';
+  $('hMult').textContent=S.holiday>0&&S.phase==='play'?`放假中 x2・${Math.ceil(S.holiday)} 秒`:isSlack()&&S.phase==='play'?`x${mult().toFixed(1)}`:'';
   [...$('pips').children].forEach((p,i)=>p.classList.toggle('on',i<S.strikes));
   $('stressBar').style.width=S.stress.toFixed(1)+'%';
   $('stressRate').textContent=S.phase!=='play'?'':S.screen==='work'?'上升中':`${MODE[S.mode].name} -${MODE[S.mode].relief}`;$('stressBar').classList.toggle('hot',S.stress>70);
   show('think',S.thinkT>0&&S.phase==='play');
   const B=S.boss;let o=0;
   if(B.st==='open')o=Math.min(1,B.t/.3);else if(B.st==='stay'||B.st==='caught')o=1;else if(B.st==='leave')o=Math.max(0,1-B.t/.35);
+  const bonus=S.phase==='bonus';let co=0;if(S.coT>0)co=S.coT<.3?S.coT/.3:S.coT<2.6?1:Math.max(0,1-(S.coT-2.6)/.3);
+  const bossVis=o>0||bonus;if(bonus||co>0)o=Math.max(o,bonus?1:co);
   $('door').setAttribute('transform',`translate(287 0) scale(${(1-.86*o).toFixed(3)} 1) translate(-287 0)`);
-  show('bossG',o>0);
+  show('bossG',bossVis);show('coG',co>0);if(co>0)$('coArm').setAttribute('transform',`rotate(${(-25*Math.sin(S.coT*14)).toFixed(1)} 348 150)`);
+  show('heroChair',!bonus);$('heroSay').classList.toggle('r',bonus);$('bubble').classList.toggle('l',bonus);$('stamp').classList.toggle('b',bonus);
+  if(bonus){$('bossG').setAttribute('transform','translate(-190 0)');$('hero').setAttribute('transform','translate(190 0)');const bb=$('bossBtn');if(!bb.classList.contains('bonus')){bb.classList.add('bonus');bb.innerHTML='開門抓經理！<small>他偷玩手機時按</small>'}}else if($('bossBtn').classList.contains('bonus')){$('bossBtn').classList.remove('bonus');monKey=''}
   const tele=B.st==='tele',pass=B.st==='pass';
   $('gap').setAttribute('opacity',tele||pass||o>0?.9:0);
   let sh=0,sx=320;if(tele)sh=.7*Math.min(1,B.t/B.dur);else if(pass){sh=.7*Math.max(0,1-B.t/1.1);sx=320+B.t*40}
@@ -622,9 +676,9 @@ function render(){
   let ka=0;if(tele&&(!B.fake||B.fknob)&&B.t>B.dur*(B.sneak?.3:.55))ka=-35*Math.abs(Math.sin(B.t*18));
   $('knob').setAttribute('transform',`translate(344 128) rotate(${ka.toFixed(1)})`);
   const caughtNow=S.phase==='caught'||S.phase==='over';
-  show('bAngry',caughtNow);show('bGrump',!caughtNow);
+  const bH=bonus&&S.bSlack&&S.bRes===null;show('bAngry',caughtNow);show('bHappy',bH);show('bGrump',!caughtNow&&!bH);
   let face='fHappy';
-  if(caughtNow)face='fShock';else if(S.screen==='work'&&!S.pending)face='fWork';else if((tele||pass||o>0)&&isSlack())face='fSweat';
+  if(bonus)face=S.bRes==='win'?'fHappy':'fWork';else if(caughtNow)face='fShock';else if(S.screen==='work'&&!S.pending)face='fWork';else if((tele||pass||o>0)&&isSlack())face='fSweat';
   for(const f of['fHappy','fWork','fSweat','fShock'])show(f,f===face);
   show('alert',(tele||pass)&&isSlack()&&S.phase==='play');
   $('glow').setAttribute('fill',S.screen==='work'?'#e9f5ee':S.mode==='game'?'#9b7bff':S.mode==='novel'?'#ffd89a':'#ff6b4a');
@@ -653,15 +707,19 @@ function render(){
   }
   holes.forEach((h,i)=>h.classList.toggle('up',i===S.slime));
   if(S.screen==='slack'&&S.mode==='game')$('wTitle').textContent=`史萊姆打打樂　速度 x${speed().toFixed(1)}`;
+  $('prankBtn').style.display=S.phase==='play'&&S.prankOn&&B.st==='stay'?'block':'none';
   const fOK=S.phase==='play'&&S.screen==='slack'&&!S.pending;
   $('nNext').style.display=fOK&&S.mode==='novel'&&!(S.pageCd>0)?'block':'none';
   $('pCheer').style.display=fOK&&S.mode==='party'&&!(S.cheerCd>0)?'block':'none';
 }
 let last=0;
-function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S.phase==='play')update(dt);else if(S.phase==='caught')updCaught(dt);render();requestAnimationFrame(frame)}
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S.phase==='play')update(dt);else if(S.phase==='caught')updCaught(dt);else if(S.phase==='bonus')updBonus(dt);render();requestAnimationFrame(frame)}
 
 /* input */
 $('bossBtn').addEventListener('click',toggle);
+$('clockHit').addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='play'||S.screen!=='work'||S.pending||S.boss.st!=='idle'||S.coT>0||S.holiday>0||S.holiDay===S.day)return;A();const now=performance.now();S.taps=(S.taps||[]).filter(t=>now-t<4000);S.taps.push(now);tone(1200,1200,.04,.03,'square');
+  if(S.taps.length>=7){S.taps=[];S.holiDay=S.day;S.coT=.001;S.holiOn=false;S.boss.next+=4;sfx.door();say('今天經理不在，大家放假！');$('bubble').classList.add('g')}});
+$('prankBtn').addEventListener('click',()=>{const B=S.boss;if(S.phase!=='play'||!S.prankOn||B.st!=='stay')return;A();S.prankOn=false;B.pranked=true;say(PRANKS[S.prank].say);B.dur=B.t+1.4;add(50);sfx.pop();fpop($('prankBtn'),50)});
 $('bStart').addEventListener('click',startRun);
 $('bAgain').addEventListener('click',startRun);
 $('bResume').addEventListener('click',resume);
