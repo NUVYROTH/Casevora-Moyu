@@ -417,7 +417,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
         <h1>上班摸魚大作戰</h1>
         <p class="muted">幫阿瑋上班偷玩偷看，別被組長抓到。</p>
         <ul>
-          <li>三種摸魚方式，要動手才會減壓：<b>看小說</b>會放輕音樂，要找「翻下一頁」按鈕來按，它每按一次就消失、在畫面任何地方重新出現，減壓低，組長最少來、預警最長、收拾最快。<b>玩小遊戲</b>要打中史萊姆，減壓中等，打越多史萊姆跑越快。<b>開派對</b>要一直找到處亂跳的乾杯按鈕，減壓最多，但組長最常來、預警最短、收拾最慢。</li>
+          <li>三種摸魚方式，要動手才會減壓：<b>看小說</b>會放輕音樂，要找「翻下一頁」按鈕來按，它每按一次就消失、在畫面任何地方重新出現，減壓低，組長最少來、預警最長、收拾最快。<b>玩小遊戲</b>會放輕快的音樂，要打中史萊姆，減壓中等，打越多史萊姆跑越快。<b>開派對</b>要一直找到處亂跳的乾杯按鈕，減壓最多，但組長最常來、預警最短、收拾最慢。</li>
           <li>聽到<b>腳步聲</b>、門縫出現<b>影子</b>、<b>門把轉動</b>，就是組長要來了。</li>
           <li>趕快按<b>老闆鍵</b>切到報表畫面。切換要一點點時間，別等門開了才按。</li>
           <li>組長站在門口時不能切回去。有時候他只是路過，有時候會<b>不出聲偷偷來</b>，走了也可能<b>殺回馬槍</b>。</li>
@@ -519,14 +519,23 @@ function music(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=6
     osc('square',ARP[(mStep)%8]*(bar%2?1.122:1),ARP[(mStep)%8]*(bar%2?1.122:1),t,spb*.8,.025,3000);
     mStep++;mNext+=spb}}
 function musicStop(){mNext=0}
+/* mini-game music: bouncy chiptune that speeds up with the slimes */
+const GLEAD=[659,784,880,784,659,523,587,659, 784,880,1047,880,784,659,587,523],GBASS=[131,131,165,165,147,147,196,196];
+let gStep=0,gNext=0;
+function gameMusic(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=60/(112*Math.min(1.6,.85+speed()*.25))/2;if(gNext<a.currentTime)gNext=a.currentTime+.03;
+  while(gNext<a.currentTime+.12){const t=gNext,s=gStep%16;
+    if(s%2===0)osc('square',GLEAD[s],GLEAD[s],t,spb*.7,.035,2400);
+    if(s%4===0)osc('triangle',GBASS[(gStep>>2)%8],GBASS[(gStep>>2)%8],t,spb*1.8,.09);
+    if(s%4===2)nz(t,.03,8000,.07,'highpass');
+    gStep++;gNext+=spb}}
 /* calm reading music: 76 BPM soft chords and a light pentatonic melody */
 const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],PENTA=[523.3,587.3,659.3,784,880];
 let cStep=0,cNext=0;
 function pad(f,t,dur,vol){const a=ac,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.6);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 function calm(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=60/76;if(cNext<a.currentTime)cNext=a.currentTime+.05;
   while(cNext<a.currentTime+.2){const t=cNext,b=cStep%4,bar=Math.floor(cStep/4)%4;
-    if(b===0)CH[bar].forEach(f=>pad(f/2,t,spb*4,.02));
-    if(b!==3&&Math.random()<.65){const f=PENTA[Math.floor(Math.random()*5)];osc('sine',f,f,t+(Math.random()<.3?spb/2:0),spb*1.2,.025)}
+    if(b===0){CH[bar].forEach(f=>pad(f/2,t,spb*4,.05));pad(CH[bar][0]/4,t,spb*4,.06)}
+    if(b!==3&&Math.random()<.7){const f=PENTA[Math.floor(Math.random()*5)];osc('triangle',f,f,t+(Math.random()<.3?spb/2:0),spb*1.2,.07)}
     cStep++;cNext+=spb}}
 
 
@@ -586,6 +595,7 @@ function update(dt){
   for(const [k,id] of [['pageCd','nNext'],['cheerCd','pCheer']]){if(S[k]>0){S[k]-=dt;if(S[k]<=0){S[k]=0;place($(id))}}}
   if(isSlack()&&S.mode==='party')music();else musicStop();
   if(isSlack()&&S.mode==='novel')calm();else cNext=0;
+  if(isSlack()&&S.mode==='game')gameMusic();else gNext=0;
   const B=S.boss;B.t+=dt;
   switch(B.st){
     case'idle':{if(holi)break;const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
@@ -718,6 +728,7 @@ let last=0;
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S.phase==='play')update(dt);else if(S.phase==='caught')updCaught(dt);else if(S.phase==='bonus')updBonus(dt);render();requestAnimationFrame(frame)}
 
 /* input */
+addEventListener('pointerdown',()=>A(),true);addEventListener('keydown',()=>A(),true);
 $('bossBtn').addEventListener('click',toggle);
 $('clockHit').addEventListener('pointerdown',e=>{e.preventDefault();if(S.phase!=='play'||S.screen!=='work'||S.pending||S.boss.st!=='idle'||S.coT>0||S.holiday>0||S.holiDay===S.day)return;A();const now=performance.now();S.taps=(S.taps||[]).filter(t=>now-t<4000);S.taps.push(now);tone(1200,1200,.04,.03,'square');
   if(S.taps.length>=7){S.taps=[];S.holiDay=S.day;S.coT=.001;S.holiOn=false;S.boss.next+=4;sfx.door();say('今天組長不在，大家放假！');$('bubble').classList.add('g')}});
