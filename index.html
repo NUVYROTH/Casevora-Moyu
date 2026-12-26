@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上班摸魚大作戰</title>
+<meta name="claude:search" content="上班摸魚大作戰是一款卡通風格的網頁小遊戲：玩家在辦公室偷玩小遊戲、看小說賺摸魚分，聽到腳步聲、看到門縫影子或門把轉動時，要立刻按老闆鍵切到工作報表畫面。被方臉主管抓到依序是勸戒、警告、小過，第四次就被一巴掌打出辦公室。手機點按、電腦按空白鍵都能玩，類似反應力與躲避類的休閒遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16202b;--panel:#0d151d;--ink:#fdf6e9;--muted:#aebccb;--acc:#ff6b4a;--ok:#2fbf7d;--warn:#ffc53d;--red:#e5383b}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 18px;display:flex;flex-direction:column;gap:8px}
+.hud{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 12px;align-items:center;background:var(--panel);border-radius:14px;padding:8px 12px}
+.hud small{display:block;color:var(--muted);font-size:13px;line-height:1.2}
+.hud b{font-size:20px;font-weight:900;line-height:1.2}
+#hMult{color:var(--warn);font-size:14px;font-weight:700;margin-left:4px}
+.hbtn{display:flex;gap:6px}
+.hbtn button{min-width:44px;min-height:40px;border:0;border-radius:10px;background:#24313f;color:var(--ink);font-size:14px;padding:0 10px}
+.pips{grid-column:1/-1;display:flex;gap:6px}
+.pips span{flex:1;text-align:center;font-size:13px;font-weight:700;border-radius:8px;padding:3px 0;background:#1f2b38;color:#6f8193}
+.pips span.on{background:var(--red);color:#fff}
+.pips span.last.on{background:#7a0f14}
+.stress{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.stress div{flex:1;height:10px;border-radius:5px;background:#1f2b38;overflow:hidden}
+.stress i{display:block;height:100%;width:0;background:var(--warn);border-radius:5px}
+.stress i.hot{background:var(--red)}
+#stage{position:relative;display:flex;flex-direction:column;gap:8px}
+.sceneWrap{position:relative;border-radius:16px;overflow:hidden;border:4px solid var(--panel);background:#f0dfbf}
+.sceneWrap.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+#scene{display:block;width:100%;height:auto}
+#bubble{position:absolute;right:26%;top:5%;max-width:46%;background:#fff;color:#1d2430;font-weight:900;font-size:clamp(14px,3.8vw,18px);line-height:1.3;border-radius:14px;padding:8px 12px;border:3px solid #1d2430;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#bubble::after{content:"";position:absolute;right:-14px;top:18px;border:8px solid transparent;border-left:12px solid #1d2430}
+#bubble[hidden]{display:none}
+#heroSay{position:absolute;left:6%;top:6%;max-width:46%;background:#fff;color:#c41f30;font-weight:900;font-size:clamp(15px,4vw,20px);line-height:1.3;border-radius:14px;padding:8px 12px;border:3px solid #c41f30;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#heroSay::after{content:"";position:absolute;left:40%;bottom:-14px;border:8px solid transparent;border-top:12px solid #c41f30}
+#heroSay[hidden]{display:none}
+#stamp{position:absolute;left:5%;top:48%;transform:rotate(-12deg);border:5px solid var(--red);color:var(--red);background:rgba(255,255,255,.88);font-weight:900;font-size:clamp(30px,10vw,52px);line-height:1;padding:8px 16px 10px;border-radius:12px;text-align:center;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1)}
+#stamp small{display:block;font-size:14px;color:#7a0f14;margin-top:4px}
+#stamp[hidden]{display:none}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0}}
+#mon{background:#2d3440;border-radius:16px;padding:8px;border:4px solid var(--panel)}
+.win{background:#fff;color:#1d2430;border-radius:8px;overflow:hidden;min-height:300px;display:flex;flex-direction:column;transition:filter .1s}
+.win.glitch{filter:blur(3px) saturate(0) brightness(1.3)}
+.bar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#e4e8ee;font-size:13px;font-weight:700;color:#3b4554}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win.work .bar{background:#1d6f42;color:#fff}
+.tabs{display:flex;gap:6px;padding:8px 10px 0}
+.tabs button{flex:1;min-height:44px;border:2px solid #d5dbe4;border-radius:10px;background:#f4f6f9;color:#3b4554;font-weight:700}
+.tabs button.on{background:#6c4cf0;border-color:#6c4cf0;color:#fff}
+.tabs button{line-height:1.2;padding:4px 4px}
+.tabs small{display:block;font-size:13px;font-weight:500;opacity:.85;margin-top:2px}
+#stressRate{font-size:13px;color:var(--warn);white-space:nowrap}
+.view{flex:1;padding:10px;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+#vGame{background:linear-gradient(#bff0d6,#8fd9b3)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1}
+.hole{position:relative;border:0;border-radius:14px;background:#5ab88a;overflow:hidden;min-height:62px;padding:0}
+.hole::before{content:"";position:absolute;left:12%;right:12%;bottom:10%;height:26%;border-radius:50%;background:#2c6b4c}
+.hole svg{position:absolute;left:50%;bottom:14%;width:58%;max-width:78px;transform:translate(-50%,120%);transition:transform .12s}
+.hole.up svg{transform:translate(-50%,0)}
+.hole.hit::after{content:"";position:absolute;left:50%;bottom:22%;width:56%;aspect-ratio:2;transform:translateX(-50%);border-radius:50%;background:#7d5cff;opacity:.8;animation:splat .3s forwards;pointer-events:none}
+@keyframes splat{from{transform:translateX(-50%) scale(.4)}to{transform:translateX(-50%) scale(1.3);opacity:0}}
+.hole .pop{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-weight:900;color:#fff;text-shadow:0 2px 0 #2c6b4c;animation:rise .6s forwards;pointer-events:none}
+@keyframes rise{to{transform:translate(-50%,-24px);opacity:0}}
+.tip{margin:8px 0 0;font-size:13px;color:#24563d;text-align:center}
+#vNovel{background:#fbf3e0;font-family:"Noto Sans TC",serif}
+#vNovel h3{margin:0 0 6px;font-size:17px;color:#7a4b1d}
+#nText{margin:0;font-size:17px;line-height:1.85;flex:1}
+.nfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.nfoot span{font-size:13px;color:#7a6a55}
+#vNovel{position:relative}
+#nPage{font-size:13px;color:#7a6a55}
+.floater{position:fixed;z-index:4;left:-999px;top:0;display:none;animation:popIn .15s}
+@keyframes popIn{from{transform:scale(.4);opacity:0}}
+#nNext{min-height:44px;border:3px solid #fff;border-radius:12px;background:#7a4b1d;color:#fff;font-weight:900;font-size:15px;padding:0 12px;box-shadow:0 4px 0 #4e2f10,0 0 0 3px #7a4b1d}
+.fpop{position:fixed;z-index:4;font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 #1d2430,0 0 6px #1d2430;pointer-events:none;animation:rise2 .6s forwards}
+@keyframes rise2{to{transform:translateY(-26px);opacity:0}}
+#vWork{padding:0;font-size:13px}
+#vParty{padding:0}
+.party{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:#fff;text-align:center;background:radial-gradient(circle at 20% 30%,#ff6b4a88,transparent 35%),radial-gradient(circle at 80% 25%,#ffd23f88,transparent 35%),radial-gradient(circle at 50% 85%,#3ecfff88,transparent 40%),#3a1670;animation:disco 1.2s steps(2) infinite;overflow:hidden}
+@keyframes disco{50%{background-position:30px 10px,-30px 20px,10px -20px,0 0;filter:hue-rotate(60deg)}}
+.pt{margin:0;font-weight:900;font-size:22px}
+#pCheer{min-height:46px;min-width:88px;border:3px solid #fff;border-radius:999px;background:#ffd23f;color:#3a1670;font-weight:900;font-size:19px;box-shadow:0 5px 0 #b8901a,0 0 0 3px #3a1670}
+#pCheer:active{transform:translateY(4px);box-shadow:0 2px 0 #b8901a}
+.tip2{margin:0;font-size:13px;opacity:.9}
+.ribbon{display:flex;gap:14px;padding:6px 10px;background:#f3f3f3;border-bottom:1px solid #ddd;color:#444;font-size:13px}
+.sheet{overflow-x:auto}
+.sheet table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.sheet th,.sheet td{border:1px solid #d9d9d9;padding:4px 6px;text-align:right;white-space:nowrap}
+.sheet th{background:#f0f0f0;color:#555;font-weight:500;text-align:center}
+.sheet td:first-child{text-align:left}
+.sheet tr.sel td{background:#e8f3ec}
+.chart{display:flex;align-items:flex-end;gap:8px;height:90px;padding:10px 14px;border-top:1px solid #ddd}
+.chart i{flex:1;background:#2b7bd6;border-radius:3px 3px 0 0}
+.chart i:nth-child(even){background:#69a7ec}
+.ctrl{display:flex}
+#bossBtn{width:100%;min-height:68px;border:0;border-radius:16px;font-weight:900;font-size:21px;background:var(--acc);color:#fff;box-shadow:0 6px 0 #b8402a;transition:background .1s}
+#bossBtn small{display:block;font-size:13px;font-weight:500;opacity:.9}
+#bossBtn.work{background:var(--ok);box-shadow:0 6px 0 #1f8457}
+#bossBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b8402a}
+#bossBtn.work:active{box-shadow:0 2px 0 #1f8457}
+.ov{position:absolute;inset:0;z-index:5;background:rgba(9,14,20,.86);display:flex;align-items:center;justify-content:center;padding:14px;border-radius:16px;overflow:auto}
+.ov[hidden]{display:none}
+.card{background:#fdf6e9;color:#1d2430;border-radius:18px;padding:20px 18px;max-width:440px;width:100%;margin:auto}
+.card h1,.card h2{margin:0 0 6px;font-weight:900;line-height:1.1}
+.card h1{font-size:clamp(32px,9vw,44px);color:#c41f30}
+.card h2{font-size:28px}
+.card p{margin:6px 0}
+.card ul{margin:10px 0;padding-left:1.2em;font-size:15px;line-height:1.6}
+.card li{margin:4px 0}
+.big{display:block;width:100%;min-height:56px;margin-top:12px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;font-size:20px;box-shadow:0 5px 0 #b8402a}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:#efe3cc;border-radius:12px;padding:8px 4px;text-align:center}
+.stats b{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.stats small{font-size:13px;color:#6b5a44}
+.rank{display:inline-block;background:#1d2430;color:var(--warn);font-weight:900;border-radius:999px;padding:4px 14px;margin-top:4px}
+.newbest{color:#c41f30;font-weight:900}
+.muted{color:#6b5a44;font-size:14px}
+.keys{font-size:13px;color:#6b5a44}
+.step{animation:stepUp .9s forwards}
+@keyframes stepUp{from{opacity:0;transform:translateY(6px)}20%{opacity:1}to{opacity:0;transform:translateY(-10px)}}
+.hud .unit{font-size:14px;font-weight:700;margin-left:2px}
+@media(max-width:959px){
+  #app{height:100vh;height:100dvh;padding:6px 8px 8px;gap:6px}
+  .hud{padding:6px 10px;gap:4px 10px}
+  .hud small{display:none}
+  .hud b{font-size:18px}
+  .hbtn button{min-height:36px;padding:0 8px}
+  .pips span{padding:1px 0}
+  #stage{flex:1;min-height:0;gap:6px}
+  .sceneWrap{flex:none;height:min(30dvh,calc((100vw - 16px)*.53))}
+  #scene{width:100%;height:100%}
+  #mon{flex:1;min-height:0;display:flex;padding:5px}
+  .win{flex:1;min-height:0}
+  .bar{padding:4px 10px}
+  .tabs{padding:6px 6px 0;gap:4px}
+  .view{min-height:0;padding:8px}
+  .grid{gap:6px}
+  .hole{min-height:0}
+  #nText{font-size:16px;line-height:1.7;overflow:hidden}
+  #vNovel h3{font-size:15px;margin-bottom:2px}
+  .pt{font-size:18px}
+  .sheet th,.sheet td{padding:2px 6px}
+  .chart{height:50px;padding:6px 14px}
+  #bossBtn{min-height:56px;font-size:19px}
+  #bossBtn small{display:none}
+  .ov .card{padding:14px}
+  .card ul{font-size:14px;margin:6px 0}
+}
+@media(min-width:960px){
+  #app{max-width:none;height:100vh;height:100dvh;padding:12px 20px 16px;gap:12px}
+  .hud{padding:10px 16px}
+  .hud b{font-size:clamp(20px,1.8vw,30px)}
+  .hud small{font-size:14px}
+  .hbtn button{min-height:46px;font-size:16px;padding:0 16px}
+  .pips span{font-size:15px;padding:4px 0}
+  .stress{font-size:15px}.stress div{height:14px;border-radius:7px}#stressRate{font-size:15px}
+  #stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px}
+  .sceneWrap{grid-row:1/3;height:100%;background:#f0dfbf}
+  #scene{width:100%;height:100%}
+  #mon{display:flex;min-height:0}
+  .win{flex:1;min-height:0}
+  .bar{font-size:15px;padding:8px 12px}
+  .tabs button{min-height:60px;font-size:18px}.tabs small{font-size:14px}
+  .view{min-height:0}
+  .hole{min-height:0}.hole svg{max-width:120px}
+  .hole .pop{font-size:22px}
+  #nText{font-size:clamp(17px,1.4vw,24px);line-height:1.9;overflow:hidden}
+  #vNovel h3{font-size:20px}
+  .pt{font-size:28px}
+  .sheet{font-size:15px}.chart{height:120px}
+  #bubble,#heroSay{font-size:clamp(18px,1.6vw,26px)}
+  #stamp{font-size:clamp(44px,5vw,80px)}
+  #bossBtn{min-height:84px;font-size:clamp(22px,2vw,30px)}
+  #bossBtn small{font-size:15px}
+  #nNext{min-height:54px;font-size:19px;padding:0 18px}
+  #pCheer{min-height:58px;min-width:120px;font-size:24px}
+  .card{max-width:560px}
+}
+@media(prefers-reduced-motion:reduce){.party{animation:none}.sceneWrap.shake,#stamp,.step,.hole .pop,.floater,.fpop{animation:none}.hole svg{transition:none}}
+</style>
+</head>
+<body>
+<main id="app">
+  <header class="hud">
+    <div><small>第幾天</small><b id="hDay">第 1 天</b></div>
+    <div><small>時間</small><b id="hClock">09:00</b></div>
+    <div><small>摸魚分</small><b id="hScore">0</b><span class="unit">分</span><span id="hMult"></span></div>
+    <div class="hbtn"><button id="bMute" aria-label="音效開關">音效 開</button><button id="bPause" aria-label="暫停">暫停</button></div>
+    <div class="pips" id="pips"><span>勸戒</span><span>警告</span><span>小過</span><span class="last">出局</span></div>
+    <div class="stress"><span>工作壓力</span><div><i id="stressBar"></i></div><span id="stressRate"></span></div>
+  </header>
+
+  <div id="stage">
+    <div class="sceneWrap" id="sceneWrap">
+      <svg id="scene" viewBox="0 8 400 222" preserveAspectRatio="xMidYMid slice" role="img" aria-label="辦公室：阿瑋坐在電腦前，後面有一扇經理室的門">
+        <rect width="400" height="250" fill="#f0dfbf"/>
+        <rect y="196" width="400" height="54" fill="#a87a52"/>
+        <rect y="189" width="400" height="9" fill="#d8c19a"/>
+        <!-- window -->
+        <rect x="16" y="24" width="74" height="84" rx="4" fill="#fff"/>
+        <rect x="21" y="29" width="64" height="74" fill="#8fd3f4"/>
+        <ellipse cx="42" cy="52" rx="12" ry="6" fill="#fff"/><ellipse cx="52" cy="49" rx="9" ry="6" fill="#fff"/>
+        <rect x="21" y="82" width="64" height="21" fill="#9fc98a"/>
+        <rect x="51" y="29" width="4" height="74" fill="#fff"/><rect x="21" y="64" width="64" height="4" fill="#fff"/>
+        <!-- poster -->
+        <rect x="104" y="20" width="58" height="38" rx="3" fill="#fff" stroke="#c9b48c" stroke-width="2"/>
+        <text x="133" y="36" text-anchor="middle" font-size="10" font-weight="900" fill="#c41f30">業績第一</text>
+        <text x="133" y="50" text-anchor="middle" font-size="8" fill="#555">團隊至上</text>
+        <!-- clock -->
+        <g transform="translate(240 52)">
+          <circle r="19" fill="#fff" stroke="#3b3b3b" stroke-width="3"/>
+          <circle r="1.8" fill="#3b3b3b"/>
+          <line id="hh" x1="0" y1="0" x2="0" y2="-9" stroke="#3b3b3b" stroke-width="3" stroke-linecap="round"/>
+          <line id="mh" x1="0" y1="0" x2="0" y2="-14" stroke="#c41f30" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <!-- door frame + corridor -->
+        <rect x="280" y="40" width="80" height="160" fill="#7a4a2a"/>
+        <rect x="287" y="47" width="66" height="153" fill="#3b3330"/>
+        <rect x="287" y="172" width="66" height="28" fill="#544841"/>
+        <!-- boss -->
+        <g id="bossG" style="display:none">
+          <rect x="313" y="114" width="14" height="26" fill="#d9aa82"/>
+          <path d="M290 202 L292 150 Q296 140 312 136 L328 136 Q344 140 348 150 L350 202 Z" fill="#b51f2f"/>
+          <path d="M313 140 L320 152 L327 140 Z" fill="#7d1622"/>
+          <rect x="312" y="150" width="7" height="52" fill="#6b3d1f"/>
+          <rect x="308" y="150" width="2.4" height="52" fill="#f2c230"/>
+          <rect x="321" y="150" width="2.4" height="52" fill="#f2c230"/>
+          <rect x="331" y="146" width="2.4" height="56" fill="#f2c230"/>
+          <path d="M306 136 L320 143 L314 155 L302 146 Z M334 136 L320 143 L326 155 L338 146 Z" fill="#6b3d1f"/>
+          <rect x="285" y="148" width="11" height="18" rx="4" fill="#b51f2f"/>
+          <rect x="285" y="163" width="11" height="3" fill="#f2c230"/>
+          <rect x="287" y="166" width="8" height="26" rx="4" fill="#e6b68e"/>
+          <circle cx="291" cy="195" r="5.5" fill="#e6b68e"/>
+          <rect x="293" y="80" width="7" height="16" rx="3.5" fill="#dcae86"/>
+          <rect x="340" y="80" width="7" height="16" rx="3.5" fill="#dcae86"/>
+          <rect x="298" y="56" width="44" height="62" rx="11" fill="#e6b68e"/>
+          <path d="M298 72 L297 61 L301 63 L300 53 L305 57 L306 49 L311 54 L314 46 L318 53 L322 45 L325 52 L330 47 L332 54 L337 50 L337 57 L342 55 L341 62 L343 72 L338 63 Q320 59 302 63 Z" fill="#1c1c1f"/>
+          <g id="bGrump">
+            <path d="M306 78 L317 80 M334 78 L323 80" stroke="#2b2522" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="312" cy="86" r="1.9" fill="#1b1b1b"/><circle cx="328" cy="86" r="1.9" fill="#1b1b1b"/>
+            <path d="M309 91 q3 2 6 0 M325 91 q3 2 6 0" stroke="#b5835c" stroke-width="1" fill="none"/>
+            <path d="M320 88 L318 98 L322 98" stroke="#b5835c" stroke-width="1.4" fill="none"/>
+            <path d="M311 110 Q320 102 329 110" stroke="#5a2a20" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M306 100 Q307 108 310 113 M334 100 Q333 108 330 113" stroke="#b5835c" stroke-width="1" fill="none"/>
+          </g>
+          <g id="bAngry" style="display:none">
+            <path d="M305 74 L317 82 M335 74 L323 82" stroke="#2b2522" stroke-width="4.2" stroke-linecap="round"/>
+            <circle cx="312" cy="87" r="2.1" fill="#1b1b1b"/><circle cx="328" cy="87" r="2.1" fill="#1b1b1b"/>
+            <path d="M320 89 L318 98 L322 98" stroke="#b5835c" stroke-width="1.4" fill="none"/>
+            <path d="M310 104 Q320 100 330 104 L327 115 Q320 112 313 115 Z" fill="#5a1f1f"/>
+            <ellipse cx="307" cy="100" rx="4" ry="2.5" fill="#e8665a" opacity=".6"/><ellipse cx="333" cy="100" rx="4" ry="2.5" fill="#e8665a" opacity=".6"/>
+            <path d="M331 64 l5 5 M336 64 l-5 5 M333.5 62 v9 M329 66.5 h9" stroke="#d6312b" stroke-width="1.6"/>
+          </g>
+          <g id="bArm">
+            <rect x="344" y="148" width="11" height="18" rx="4" fill="#b51f2f"/>
+            <rect x="344" y="163" width="11" height="3" fill="#f2c230"/>
+            <rect x="345.5" y="166" width="8" height="26" rx="4" fill="#e6b68e"/>
+            <circle cx="349.5" cy="195" r="5.5" fill="#e6b68e"/>
+          </g>
+        </g>
+        <!-- light gap and shadow under door -->
+        <rect id="gap" x="288" y="199" width="64" height="2.5" fill="#ffe08a" opacity="0"/>
+        <ellipse id="shadow" cx="320" cy="200" rx="20" ry="2.6" fill="#1a1410" opacity="0"/>
+        <!-- door -->
+        <g id="door">
+          <rect x="287" y="47" width="66" height="153" fill="#c07a48"/>
+          <rect x="295" y="57" width="50" height="56" rx="2" fill="none" stroke="#9c5e33" stroke-width="3"/>
+          <rect x="295" y="122" width="50" height="66" rx="2" fill="none" stroke="#9c5e33" stroke-width="3"/>
+          <rect x="304" y="66" width="32" height="12" rx="2" fill="#fff4d6"/>
+          <text x="320" y="75" text-anchor="middle" font-size="7" font-weight="900" fill="#7a4a2a">經理室</text>
+          <g id="knob" transform="translate(344 128)">
+            <circle r="4.6" fill="#f1c24a"/><rect x="-8" y="-1.6" width="8" height="3.2" rx="1.5" fill="#d9a531"/>
+          </g>
+        </g>
+        <g id="steps" font-size="13" font-weight="900" fill="#6b3f1e"></g>
+        <!-- hero -->
+        <g id="hero">
+          <rect x="92" y="118" width="76" height="92" rx="12" fill="#39404d"/>
+          <rect x="122" y="134" width="16" height="26" fill="#eec3a0"/>
+          <path d="M86 214 Q88 166 130 158 Q172 166 174 214 Z" fill="#c41f30"/>
+          <path d="M118 157 L130 178 L142 157 Z" fill="#17171a"/>
+          <path d="M130 172 L130 200" stroke="#9e1626" stroke-width="2"/>
+          <path d="M111 152 L130 161 L123 183 L105 165 Z" fill="#5b3518"/>
+          <path d="M149 152 L130 161 L137 183 L155 165 Z" fill="#5b3518"/>
+          <path d="M105 165 L123 183 M155 165 L137 183" stroke="#f2c230" stroke-width="2.2"/>
+          <path d="M94 176 Q98 186 112 187" stroke="#c41f30" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <path d="M166 176 Q162 186 150 187" stroke="#c41f30" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <ellipse cx="97" cy="113" rx="5.5" ry="7.5" fill="#eec3a0"/>
+          <ellipse cx="163" cy="113" rx="5.5" ry="7.5" fill="#eec3a0"/>
+          <ellipse cx="130" cy="108" rx="33" ry="35" fill="#f6cfae"/>
+          <ellipse cx="111" cy="126" rx="5" ry="3" fill="#f29b8b" opacity=".35"/>
+          <ellipse cx="149" cy="126" rx="5" ry="3" fill="#f29b8b" opacity=".35"/>
+          <path d="M96 116 C90 80 108 66 132 66 C158 66 172 84 165 116 C162 102 156 94 148 90 C130 92 112 94 102 98 C99 104 97 110 96 116 Z" fill="#1c1c22"/>
+          <path d="M166 106 C161 84 140 75 120 79 C105 83 97 96 96 112 C96 116 97 119 99 123 C103 112 108 105 115 101 C112 109 111 116 112 123 C118 110 129 101 141 98 C151 96 159 100 166 106 Z" fill="#1c1c22"/>
+          <path d="M126 68 C132 57 145 56 152 61 C144 61 137 65 134 70 Z" fill="#1c1c22"/>
+          <path d="M140 88 C130 90 120 94 112 100" stroke="#3a3a46" stroke-width="1.4" fill="none"/>
+          <g id="hat" style="display:none"><path d="M117 72 L133 26 L149 72 Z" fill="#ff6b4a"/><path d="M121 62 L145 62 M125 49 L141 49 M129 37 L137 37" stroke="#ffd23f" stroke-width="3"/><circle cx="133" cy="26" r="4.5" fill="#3ecfff"/></g>
+          <g id="fHappy">
+            <path d="M111 116 Q117 109 123 116 M139 116 Q145 109 151 116" stroke="#222" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M120 128 Q130 141 140 128 Z" fill="#7a2a2a"/>
+            <path d="M123 129 L137 129" stroke="#fff" stroke-width="1.6"/>
+          </g>
+          <g id="fWork" style="display:none">
+            <ellipse cx="119.5" cy="115" rx="2.6" ry="3.2" fill="#222"/><ellipse cx="147.5" cy="115" rx="2.6" ry="3.2" fill="#222"/>
+            <path d="M124 131 L136 131" stroke="#7a2a2a" stroke-width="2.2" stroke-linecap="round"/>
+          </g>
+          <g id="fSweat" style="display:none">
+            <ellipse cx="119" cy="114" rx="2.4" ry="3.4" fill="#222"/><ellipse cx="147" cy="114" rx="2.4" ry="3.4" fill="#222"/>
+            <path d="M121 132 q3 -3 6 0 t6 0 t6 0" stroke="#7a2a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M166 92 q-5 8 0 10 q5 -2 0 -10 Z" fill="#5fb7ff"/>
+            <path d="M93 98 q-4 7 0 9 q4 -2 0 -9 Z" fill="#5fb7ff"/>
+          </g>
+          <g id="fShock" style="display:none">
+            <circle cx="117" cy="114" r="5.5" fill="#fff" stroke="#222" stroke-width="1.4"/><circle cx="117" cy="114" r="1.8" fill="#222"/>
+            <circle cx="145" cy="114" r="5.5" fill="#fff" stroke="#222" stroke-width="1.4"/><circle cx="145" cy="114" r="1.8" fill="#222"/>
+            <ellipse cx="130" cy="133" rx="5" ry="6.5" fill="#5a1f1f"/>
+          </g>
+          <circle cx="117" cy="114" r="11" fill="#dff0ff" fill-opacity=".18" stroke="#2a2a2e" stroke-width="1.6"/>
+          <circle cx="145" cy="114" r="11" fill="#dff0ff" fill-opacity=".18" stroke="#2a2a2e" stroke-width="1.6"/>
+          <path d="M128 112 Q131 109 134 112 M106 112 L97 109 M156 112 L163 109" stroke="#2a2a2e" stroke-width="1.6" fill="none"/>
+          <g id="alert" style="display:none">
+            <path d="M176 62 L184 62 L182 84 L178 84 Z" fill="#e5383b"/><circle cx="180" cy="90" r="3.2" fill="#e5383b"/>
+          </g>
+        </g>
+        <g id="partyDeco" style="display:none">
+          <path d="M70 186 L74 150 M90 186 L86 140" stroke="#555" stroke-width="1"/>
+          <ellipse cx="74" cy="138" rx="11" ry="14" fill="#ff6b4a"/><ellipse cx="86" cy="126" rx="11" ry="14" fill="#3ecfff"/><ellipse cx="62" cy="128" rx="10" ry="13" fill="#ffd23f"/>
+          <g fill="#ff6b4a"><rect x="40" y="20" width="4" height="7" transform="rotate(20 42 23)"/><rect x="180" y="30" width="4" height="7" transform="rotate(-30 182 33)"/><rect x="250" y="95" width="4" height="7"/><rect x="120" y="14" width="4" height="7" transform="rotate(40 122 17)"/></g>
+          <g fill="#3ecfff"><rect x="70" y="40" width="4" height="7" transform="rotate(-20 72 43)"/><rect x="205" y="18" width="4" height="7" transform="rotate(30 207 21)"/><rect x="160" y="100" width="4" height="7"/></g>
+          <g fill="#ffd23f"><rect x="100" y="70" width="4" height="7" transform="rotate(60 102 73)"/><rect x="230" y="80" width="4" height="7" transform="rotate(-50 232 83)"/><rect x="265" y="25" width="4" height="7"/></g>
+        </g>
+        <!-- desk -->
+        <rect x="10" y="188" width="290" height="62" fill="#c48f5e"/>
+        <rect x="10" y="184" width="290" height="8" fill="#ddb07f"/>
+        <rect x="102" y="180" width="58" height="7" rx="2" fill="#e8e8ec"/>
+        <circle cx="112" cy="186" r="5" fill="#f6cfae"/><circle cx="150" cy="186" r="5" fill="#f6cfae"/>
+        <!-- plant + mug -->
+        <path d="M30 186 L34 168 L50 168 L54 186 Z" fill="#d96c3f"/>
+        <path d="M42 168 C34 150 26 150 24 140 C34 144 40 152 42 166 C44 150 50 140 60 136 C58 148 50 156 42 168 Z" fill="#3f9b5b"/>
+        <rect x="66" y="172" width="16" height="14" rx="2" fill="#fff"/><path d="M82 175 q6 0 6 4 q0 4 -6 4" stroke="#fff" stroke-width="2.4" fill="none"/>
+        <!-- monitor back -->
+        <rect x="212" y="182" width="16" height="6" fill="#262b34"/>
+        <rect x="200" y="186" width="40" height="4" rx="2" fill="#262b34"/>
+        <rect x="176" y="116" width="88" height="68" rx="6" fill="#2d3440"/>
+        <rect id="glow" x="174" y="119" width="3" height="62" rx="1.5" fill="#9b7bff"/>
+        <circle cx="220" cy="150" r="7" fill="none" stroke="#3d4553" stroke-width="2"/>
+        <rect x="244" y="176" width="44" height="10" fill="#fff"/><rect x="246" y="172" width="42" height="6" fill="#f3f3f3"/>
+        <text id="think" x="40" y="72" font-size="15" font-weight="900" fill="#c41f30" stroke="#fff" stroke-width="3" paint-order="stroke" style="display:none">阿瑋受不了了，偷看一下！</text>
+        <text id="slap" x="200" y="110" text-anchor="middle" font-size="40" font-weight="900" fill="#e5383b" stroke="#fff" stroke-width="3" paint-order="stroke" style="display:none">啪！</text>
+      </svg>
+      <div id="bubble" hidden></div>
+      <div id="heroSay" hidden>經理……我就是小廢物。</div>
+      <div id="stamp" hidden></div>
+    </div>
+
+    <section id="mon">
+      <div class="win" id="win">
+        <div class="bar"><i></i><i></i><i></i><span id="wTitle">史萊姆打打樂</span></div>
+        <div class="tabs" id="tabs"><button data-m="novel">看小說<small>減壓低・風險低</small></button><button data-m="game" class="on">玩小遊戲<small>減壓中・風險中</small></button><button data-m="party">開派對<small>減壓高・風險高</small></button></div>
+        <div class="view" id="vGame"><div class="grid" id="grid"></div></div>
+        <div class="view" id="vNovel" hidden>
+          <h3 id="nTitle">《摸魚劍仙》</h3>
+          <p id="nText"></p>
+          <span id="nPage"></span>
+        </div>
+        <div class="view" id="vParty" hidden><div class="party"><p class="pt">辦公室派對進行中</p><p class="pt" style="font-size:16px;font-weight:700">乾杯按鈕會在畫面上到處亂跳，找到就按！</p></div></div>
+        <div class="view" id="vWork" hidden>
+          <div class="ribbon"><span>常用</span><span>插入</span><span>公式</span><span>資料</span><span>校閱</span></div>
+          <div class="sheet"><table id="sheet"></table></div>
+          <div class="chart" id="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ctrl"><button id="bossBtn">老闆鍵！切到工作畫面<small>電腦可按空白鍵</small></button></div>
+
+    <div class="ov" id="ovTitle">
+      <div class="card">
+        <h1>上班摸魚大作戰</h1>
+        <p class="muted">幫阿瑋上班偷玩偷看，別被經理抓到。</p>
+        <ul>
+          <li>三種摸魚方式，要動手才會減壓：<b>看小說</b>要找「翻下一頁」按鈕來按，它每按一次就消失、在畫面任何地方重新出現，減壓低，經理最少來、預警最長、收拾最快。<b>玩小遊戲</b>要打中史萊姆，減壓中等，打越多史萊姆跑越快。<b>開派對</b>要一直找到處亂跳的乾杯按鈕，減壓最多，但經理最常來、預警最短、收拾最慢。</li>
+          <li>聽到<b>腳步聲</b>、門縫出現<b>影子</b>、<b>門把轉動</b>，就是經理要來了。</li>
+          <li>趕快按<b>老闆鍵</b>切到報表畫面。切換要一點點時間，別等門開了才按。</li>
+          <li>經理站在門口時不能切回去。有時候他只是路過，有時候會<b>不出聲偷偷來</b>，走了也可能<b>殺回馬槍</b>。</li>
+          <li><b>工作壓力</b>一直在漲：待在報表畫面漲最快，摸魚時不動手也會慢慢漲。滿了阿瑋會忍不住自己切回去摸魚。翻頁和乾杯按鈕放著不按，也會自己跳走。</li>
+          <li>被抓到：第一次勸戒、第二次警告、第三次小過，第四次直接被巴出去。</li>
+        </ul>
+        <p class="keys">電腦：空白鍵切換、1 小說／2 遊戲／3 派對、Enter 翻頁、P 暫停</p>
+        <p class="muted" id="bestLine"></p>
+        <button class="big" id="bStart">開始上班</button>
+      </div>
+    </div>
+    <div class="ov" id="ovPause" hidden>
+      <div class="card"><h2>暫停中</h2><p class="muted">經理也暫停了，放心。</p><button class="big" id="bResume">繼續上班</button></div>
+    </div>
+    <div class="ov" id="ovDay" hidden>
+      <div class="card">
+        <h2 id="dTitle">下班啦！</h2>
+        <div class="stats"><div><b id="dToday">0</b><small>今天摸魚分</small></div><div><b id="dTotal">0</b><small>累計摸魚分</small></div><div><b id="dStrikes">0</b><small>被抓次數</small></div></div>
+        <p class="muted" id="dNext"></p>
+        <button class="big" id="bNextDay">隔天繼續上班</button>
+      </div>
+    </div>
+    <div class="ov" id="ovOver" hidden>
+      <div class="card">
+        <h2>阿瑋被巴出辦公室了！</h2>
+        <span class="rank" id="oRank"></span>
+        <div class="stats"><div><b id="oDay">1</b><small>撐到第幾天</small></div><div><b id="oScore">0</b><small>總摸魚分</small></div><div><b id="oBest">0</b><small>最高紀錄</small></div></div>
+        <p class="newbest" id="oNew" hidden>新紀錄！</p>
+        <button class="big" id="bAgain">重新找工作，再來一次</button>
+      </div>
+    </div>
+  </div>
+  <button id="nNext" class="floater">翻下一頁</button>
+  <button id="pCheer" class="floater">乾杯！</button>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DAY=45;
+const NOVEL=[
+ '林小凡是一名普通的上班族，唯一的才能是摸魚。某天他在茶水間打瞌睡，醒來時，眼前不是飲水機，而是一座雲霧繚繞的仙山。',
+ '一位白鬍子老道士盯著他：「年輕人，你身上有一股罕見的懶氣。」小凡揉揉眼睛：「請問這裡有冷氣嗎？」老道士大喜：「果然是千年一遇的摸魚靈根！」',
+ '原來這個世界的修仙法門與眾不同：越是看起來很努力、實際上越不努力，修為就漲得越快。宗門最高心法，名叫《裝忙真經》。',
+ '第一課是「假打字術」。小凡只需在石板上隨意敲擊，發出噠噠聲響，四周的靈氣便自動湧入體內。三天後，他的打字聲已能震碎岩石。',
+ '第二課是「秒切神通」。師父說：「當長老推門而入，你要在一念之間，把桌上的話本換成功法秘笈。」小凡苦練一個月，手快到只剩殘影。',
+ '宗門大比那天，各派天才齊聚。對手揮出萬丈劍氣，小凡卻只是翻開一本話本。全場譁然，連評審長老都忍不住探頭：「這本後面寫什麼？」',
+ '就在長老分心的瞬間，小凡已經默默贏了。他打了個哈欠：「我只是在等下班而已。」從此，「摸魚劍仙」之名傳遍九州。',
+ '然而好景不常。魔道出現一位強敵，人稱「方臉魔尊」。他從不笑，嘴角永遠下垂，最擅長的招式是——突然開門。',
+ '據說被方臉魔尊撞見偷懶的人，第一次被勸，第二次被警告，第三次被記過，第四次……會被一掌拍出山門，再也回不來。',
+ '小凡握緊手中的話本，深吸一口氣。他知道，真正的修行現在才開始。門外，傳來了熟悉的腳步聲。（本卷完，下一卷從頭重溫）'
+];
+const PEN=[
+ {k:'勸戒',say:['阿瑋，上班時間專心一點。','阿瑋，我看到了喔，下不為例。','阿瑋，你在看什麼？收起來。']},
+ {k:'警告',say:['阿瑋！又是你！記一支警告。','阿瑋，再讓我看到就不只這樣了。']},
+ {k:'小過',say:['阿瑋！小過一支！還想不想做？','第三次了阿瑋！記小過！']},
+ {k:'出局',say:['阿瑋！給我出去！']}
+];
+const MODE={novel:{relief:4,pack:.2,gap:1.45,tele:1.3,name:'翻一頁'},game:{relief:6,pack:.3,gap:1,tele:1,name:'打中一隻'},party:{relief:10,pack:.75,gap:.6,tele:.7,name:'乾杯一次'}};
+const OK_SAY=['進來找我一下。','我知道你們7個都在摸魚。','進來找我一下。','我知道你們7個都在摸魚。','嗯……','阿瑋今天很認真嘛。','……繼續。','報表下班前給我。','冷氣是不是太冷？'];
+const RANKS=[[0,'見習摸魚員'],[400,'摸魚專員'],[1200,'資深摸魚師'],[2800,'摸魚經理'],[5000,'摸魚之神']];
+const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+
+let best=0;try{best=+localStorage.getItem('slackBest')||0}catch(e){}
+let S;
+function fresh(){return{phase:'title',day:1,score:0,dayScore:0,strikes:0,t:0,mode:'game',screen:'slack',pending:null,sw:0,streak:0,page:0,pageCd:0,slime:-1,slimeT:0,popT:.6,boss:{st:'idle',t:0,dur:0,fake:false,next:6,stepT:0,n:0},cT:0,slapped:false,stress:0,thinkT:0,hits:0}}
+function diff(){const d=S.day;return{tele:Math.max(.35,.95-.1*(d-1)),gMin:Math.max(1.3,3.4-.4*d),gMax:Math.max(3,6.8-.8*d),fake:Math.min(.55,.3+.05*d),fknob:d>=2?.55:.3,sneak:Math.min(.4,.12+.08*(d-1)),recheck:Math.min(.65,.35+.07*d),sMin:2,sMax:3+.25*d,pop:Math.max(.32,.68-.06*d),stress:100/Math.max(2.5,5-.5*(d-1)),idle:2+.5*d,hop:Math.max(1,1.8-.1*(d-1))}}
+function mult(){return(1+Math.min(1,S.streak/20))*(1+.2*(S.day-1))}
+
+/* sound */
+let ac=null,muted=false;
+function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac}
+function noise(dur,freq,vol,type){const a=ac;if(!a||muted)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
+function tone(f1,f2,dur,vol,type){const a=ac;if(!a||muted)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+const sfx={hit:()=>{noise(.08,1200,.9,'bandpass');tone(700,120,.16,.12,'triangle');tone(1400,1800,.05,.04,'square')},miss:()=>noise(.06,300,.4),step:v=>{noise(.14,160,1.2*v);noise(.05,900,.15*v,'bandpass')},door:()=>tone(240,120,.4,.07,'sawtooth'),busted:()=>{tone(420,160,.5,.09,'square');setTimeout(()=>tone(300,110,.5,.08,'square'),180)},slap:()=>{noise(.3,2600,1.4,'highpass');tone(180,60,.3,.15,'triangle')},pop:()=>tone(520,980,.09,.06,'triangle'),page:()=>noise(.12,2400,.25,'bandpass'),sw:()=>tone(900,420,.07,.04,'square'),ding:()=>{tone(660,660,.15,.06,'triangle');setTimeout(()=>tone(880,880,.25,.06,'triangle'),140)}};
+
+
+/* party music: 132 BPM loop scheduled on the audio clock */
+function osc(type,f1,f2,t,dur,vol,lp){const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);let n=o;if(lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.connect(f);n=f}n.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function nz(t,dur,freq,vol,type){const a=ac,n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
+const BASS=[55,55,65.4,65.4,49,49,58.3,58.3],ARP=[440,523,659,880,659,523,587,698];
+let mStep=0,mNext=0;
+function music(){const a=ac;if(!a||muted||a.state!=='running')return;const spb=60/132/2;if(mNext<a.currentTime)mNext=a.currentTime+.03;
+  while(mNext<a.currentTime+.12){const t=mNext,s=mStep%16,bar=Math.floor(mStep/16)%8;
+    if(s%4===0)osc('sine',150,45,t,.22,.5);
+    if(s%4===2)nz(t,.05,7000,.18,'highpass');
+    if(s===4||s===12)nz(t,.12,1800,.35,'bandpass');
+    osc('sawtooth',BASS[bar],BASS[bar],t,spb*.9,.08,600);
+    osc('square',ARP[(mStep)%8]*(bar%2?1.122:1),ARP[(mStep)%8]*(bar%2?1.122:1),t,spb*.8,.025,3000);
+    mStep++;mNext+=spb}}
+function musicStop(){mNext=0}
+
+/* build monitor content */
+const SLIME=`<svg viewBox="0 0 60 50"><path d="M6 46 Q2 20 30 8 Q58 20 54 46 Z" fill="#7d5cff"/><ellipse cx="22" cy="18" rx="6" ry="4" fill="#a993ff"/><circle cx="22" cy="30" r="4" fill="#1d1340"/><circle cx="38" cy="30" r="4" fill="#1d1340"/><circle cx="23.5" cy="28.5" r="1.3" fill="#fff"/><circle cx="39.5" cy="28.5" r="1.3" fill="#fff"/><path d="M25 37 Q30 41 35 37" stroke="#1d1340" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+$('grid').innerHTML=Array.from({length:9},(_,i)=>`<button class="hole" data-i="${i}" aria-label="洞 ${i+1}">${SLIME}</button>`).join('');
+const holes=[...document.querySelectorAll('.hole')];
+const months=['一月','二月','三月','四月','五月','六月','七月'];
+function fillSheet(){
+  const rows=months.map((m,i)=>{const r=1200+Math.round(Math.random()*900),c=Math.round(r*rand(.55,.75));return[m,r,c,r-c,Math.round((r/1800)*100)+'%']});
+  $('sheet').innerHTML='<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><th>1</th><td>月份</td><td>營收(萬)</td><td>成本</td><td>毛利</td><td>達成率</td></tr>'+rows.map((r,i)=>`<tr class="${i===2?'sel':''}"><th>${i+2}</th>${r.map(v=>`<td>${typeof v==='number'?v.toLocaleString():v}</td>`).join('')}</tr>`).join('');
+  $('chart').innerHTML=rows.map(r=>`<i style="height:${Math.round(r[1]/2200*100)}%"></i>`).join('');
+}
+fillSheet();
+function showPage(){$('nTitle').textContent=`《摸魚劍仙》第 ${S.page%NOVEL.length+1} 頁`;$('nText').textContent=NOVEL[S.page%NOVEL.length];$('nPage').textContent=`已讀 ${S.page} 頁`}
+
+/* boss & game flow */
+function toIdle(extra){const D=diff(),B=S.boss;B.st='idle';B.t=0;B.next=rand(D.gMin,D.gMax)+(extra||0)}
+function say(t){const b=$('bubble');b.textContent=t;b.hidden=false}
+function hush(){$('bubble').hidden=true}
+function addStep(fade){const g=$('steps'),t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',rand(292,338).toFixed(0));t.setAttribute('y',rand(30,38).toFixed(0));t.textContent='咚';t.setAttribute('class','step');if(fade)t.setAttribute('opacity','.5');g.appendChild(t);setTimeout(()=>t.remove(),950)}
+function isSlack(){return S.screen==='slack'}
+function caught(){
+  S.phase='caught';S.strikes=Math.min(4,S.strikes+1);S.cT=0;S.said=false;S.boss.st='caught';S.streak=0;S.slime=-1;S.slapped=false;
+  const p=PEN[S.strikes-1];say(pick(p.say));
+  const st=$('stamp');st.innerHTML=`${p.k}<small>${S.strikes<4?`第 ${S.strikes} 次被抓`:'第 4 次被抓'}</small>`;st.hidden=false;
+  sfx.busted();shake();
+}
+function shake(){const w=$('sceneWrap');w.classList.remove('shake');void w.offsetWidth;w.classList.add('shake')}
+function toggle(){
+  if(S.phase!=='play')return;
+  A();
+  const target=(S.pending||S.screen)==='slack'?'work':'slack';
+  S.pending=target;S.sw=target==='work'?MODE[S.mode].pack:.3;sfx.sw();
+}
+function update(dt){
+  S.t+=dt;
+  if(S.t>=DAY&&S.boss.st==='idle'){return endDay()}
+  if(S.pending){S.sw-=dt;if(S.sw<=0){S.screen=S.pending;S.pending=null;if(S.screen==='slack')S.streak=0;else fillSheet()}}
+  const inRoom=S.boss.st==='open'||S.boss.st==='stay';
+  if(S.screen==='work'&&!S.pending){S.stress=Math.min(inRoom?95:100,S.stress+diff().stress*dt);if(S.stress>=100){S.pending='slack';S.sw=.3;S.thinkT=1.6;sfx.sw()}}
+  if(isSlack()&&!S.pending)S.stress=Math.min(100,S.stress+diff().idle*dt);
+  if(isSlack()&&!S.pending&&(S.mode==='novel'&&!(S.pageCd>0)||S.mode==='party'&&!(S.cheerCd>0))){S.fT=(S.fT||0)+dt;if(S.fT>diff().hop){S.fT=0;place($(S.mode==='novel'?'nNext':'pCheer'))}}
+  S.thinkT=Math.max(0,S.thinkT-dt);
+  if(isSlack()&&!S.pending){
+    S.streak+=dt;const m=mult();
+    add((S.mode==='game'?1:S.mode==='novel'?3:6)*m*dt);
+    if(S.mode==='game'){
+      if(S.slime<0){S.popT-=dt;if(S.popT<=0){let i;do{i=Math.floor(Math.random()*9)}while(i===S.lastSlime);S.slime=S.lastSlime=i;S.slimeT=diff().pop/speed()}}
+      else{S.slimeT-=dt;if(S.slimeT<=0){S.slime=-1;S.popT=rand(.12,.4)/speed()}}
+    }
+  }else S.slime=-1;
+  for(const [k,id] of [['pageCd','nNext'],['cheerCd','pCheer']]){if(S[k]>0){S[k]-=dt;if(S[k]<=0){S[k]=0;place($(id))}}}
+  if(isSlack()&&S.mode==='party')music();else musicStop();
+  const B=S.boss;B.t+=dt;
+  switch(B.st){
+    case'idle':{const M=isSlack()?MODE[S.mode]:MODE.game;B.next-=dt/M.gap;if(B.next<=0&&S.t<DAY-1.5){const D=diff();B.st='tele';B.t=0;B.dur=Math.max(.4,D.tele*M.tele*rand(.85,1.15));B.fake=Math.random()<D.fake;B.fknob=B.fake&&Math.random()<D.fknob;B.sneak=!B.fake&&Math.random()<D.sneak;if(B.sneak)B.dur=Math.max(B.dur,.8);B.stepT=0}}break;
+    case'tele':B.stepT-=dt;if(B.stepT<=0&&!B.sneak){B.stepT=B.dur/5;const v=.35+.65*Math.min(1,B.t/B.dur);sfx.step(v);addStep()}
+      if(B.t>=B.dur){if(B.fake){B.st='pass';B.t=0;B.n=0;B.stepT=.3}else{B.st='open';B.t=0;sfx.door()}}break;
+    case'pass':B.stepT-=dt;if(B.stepT<=0&&B.n<3){B.n++;B.stepT=.3;sfx.step(.5-.13*B.n);addStep(true)}if(B.t>1.1)toIdle();break;
+    case'open':if(B.t>=.3){if(isSlack())return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);say(pick(OK_SAY))}break;
+    case'stay':if(isSlack())return caught();if(B.t>=B.dur){B.st='leave';B.t=0;hush();}break;
+    case'leave':if(B.t>=.35){if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
+  }
+}
+function speed(){return Math.min(3.4,1+S.hits*.04)}
+function relieve(){S.stress=Math.max(0,S.stress-MODE[S.mode].relief)}
+function add(v){S.score+=v;S.dayScore+=v}
+function updCaught(dt){
+  S.cT+=dt;const c=S.cT;
+  if(S.strikes>=4){
+    if(c>1){$('stamp').hidden=true;hush()}
+    $('heroSay').hidden=!(c>1&&c<2.3);
+    if(c>1&&!S.said){S.said=true;tone(300,240,.25,.05,'triangle')}
+    if(c>2.45&&!S.slapped){S.slapped=true;sfx.slap();shake()}
+    if(c>4.4)gameOver();
+  }else if(c>2.5){
+    $('stamp').hidden=true;hush();
+    S.screen='work';S.pending=null;S.stress=0;fillSheet();
+    S.phase='play';S.boss.st='leave';S.boss.t=0;
+    setTimeout(()=>{if(S.boss.st==='idle')S.boss.next+=3},400);
+  }
+}
+function endDay(){
+  S.phase='dayend';sfx.ding();hush();
+  $('dTitle').textContent=`下班啦！第 ${S.day} 天結束`;
+  $('dToday').textContent=Math.floor(S.dayScore);$('dTotal').textContent=Math.floor(S.score);$('dStrikes').textContent=S.strikes;
+  $('dNext').textContent=S.strikes>=3?'已經記小過了，再被抓一次就出局。':`明天經理會更常巡房，預警更短，也更常偷偷來。`;
+  $('ovDay').hidden=false;
+}
+function nextDay(){S.day++;S.t=0;S.stress=0;S.dayScore=0;S.screen='slack';S.pending=null;S.streak=0;toIdle(2);S.phase='play';$('ovDay').hidden=true;fillSheet()}
+function gameOver(){
+  S.phase='over';hush();$('stamp').hidden=true;$('heroSay').hidden=true;
+  const sc=Math.floor(S.score),nb=sc>best;if(nb){best=sc;try{localStorage.setItem('slackBest',best)}catch(e){}}
+  $('oDay').textContent=S.day;$('oScore').textContent=sc;$('oBest').textContent=best;$('oNew').hidden=!nb;
+  let r=RANKS[0][1];for(const[k,n]of RANKS)if(sc>=k)r=n;$('oRank').textContent=`稱號：${r}`;
+  $('ovOver').hidden=false;
+}
+function startRun(){A();S=fresh();S.phase='play';toIdle(1);showPage();placeAll();$('ovTitle').hidden=true;$('ovOver').hidden=true;resetScene()}
+function resetScene(){$('stamp').hidden=true;$('heroSay').hidden=true;hush();$('hero').removeAttribute('transform');$('bossG').removeAttribute('transform');$('bArm').removeAttribute('transform');$('slap').style.display='none'}
+function pause(){if(S.phase!=='play')return;S.phase='pause';$('ovPause').hidden=false}
+function resume(){A();S.phase='play';$('ovPause').hidden=true}
+
+/* render */
+let monKey='';
+const show=(id,on)=>{$(id).style.display=on?'':'none'};
+function render(){
+  $('hDay').textContent=`第 ${S.day} 天`;
+  const mins=Math.min(540,Math.floor(S.t/DAY*540)),hh=9+Math.floor(mins/60),mm=mins%60;
+  $('hClock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+  $('mh').setAttribute('transform',`rotate(${mm*6})`);$('hh').setAttribute('transform',`rotate(${(hh%12)*30+mm/2})`);
+  $('hScore').textContent=Math.floor(S.score);
+  $('hMult').textContent=isSlack()&&S.phase==='play'?`x${mult().toFixed(1)}`:'';
+  [...$('pips').children].forEach((p,i)=>p.classList.toggle('on',i<S.strikes));
+  $('stressBar').style.width=S.stress.toFixed(1)+'%';
+  $('stressRate').textContent=S.phase!=='play'?'':S.screen==='work'?'上升中':`${MODE[S.mode].name} -${MODE[S.mode].relief}`;$('stressBar').classList.toggle('hot',S.stress>70);
+  show('think',S.thinkT>0&&S.phase==='play');
+  const B=S.boss;let o=0;
+  if(B.st==='open')o=Math.min(1,B.t/.3);else if(B.st==='stay'||B.st==='caught')o=1;else if(B.st==='leave')o=Math.max(0,1-B.t/.35);
+  $('door').setAttribute('transform',`translate(287 0) scale(${(1-.86*o).toFixed(3)} 1) translate(-287 0)`);
+  show('bossG',o>0);
+  const tele=B.st==='tele',pass=B.st==='pass';
+  $('gap').setAttribute('opacity',tele||pass||o>0?.9:0);
+  let sh=0,sx=320;if(tele)sh=.7*Math.min(1,B.t/B.dur);else if(pass){sh=.7*Math.max(0,1-B.t/1.1);sx=320+B.t*40}
+  $('shadow').setAttribute('opacity',sh.toFixed(2));$('shadow').setAttribute('cx',sx);
+  let ka=0;if(tele&&(!B.fake||B.fknob)&&B.t>B.dur*(B.sneak?.3:.55))ka=-35*Math.abs(Math.sin(B.t*18));
+  $('knob').setAttribute('transform',`translate(344 128) rotate(${ka.toFixed(1)})`);
+  const caughtNow=S.phase==='caught'||S.phase==='over';
+  show('bAngry',caughtNow);show('bGrump',!caughtNow);
+  let face='fHappy';
+  if(caughtNow)face='fShock';else if(S.screen==='work'&&!S.pending)face='fWork';else if((tele||pass||o>0)&&isSlack())face='fSweat';
+  for(const f of['fHappy','fWork','fSweat','fShock'])show(f,f===face);
+  show('alert',(tele||pass)&&isSlack()&&S.phase==='play');
+  $('glow').setAttribute('fill',S.screen==='work'?'#e9f5ee':S.mode==='game'?'#9b7bff':S.mode==='novel'?'#ffd89a':'#ff6b4a');
+  const party=S.screen==='slack'&&S.mode==='party';show('hat',party);show('partyDeco',party);
+  // slap animation
+  if(S.phase==='caught'&&S.strikes>=4||S.phase==='over'){
+    const c=S.phase==='over'?4.4:S.cT;
+    const w=Math.min(1,Math.max(0,(c-2)/.4));$('bossG').setAttribute('transform',`translate(${(-120*w).toFixed(1)} 0)`);
+    const a=Math.min(1,Math.max(0,(c-2.35)/.15));$('bArm').setAttribute('transform',`rotate(${(-140*a).toFixed(1)} 349 152)`);
+    show('slap',c>2.45&&c<3.4);
+    const k=Math.min(1,Math.max(0,(c-2.5)/1.1));
+    if(k>0)$('hero').setAttribute('transform',`translate(${(-330*k).toFixed(1)} ${(-160*k+90*k*k).toFixed(1)}) rotate(${(-700*k).toFixed(1)} 130 140)`);
+  }
+  // monitor
+  const key=[S.screen,S.pending,S.mode].join();
+  if(key!==monKey){monKey=key;
+    const work=S.screen==='work';
+    $('win').classList.toggle('work',work);$('win').classList.toggle('glitch',!!S.pending);
+    $('tabs').style.display=work?'none':'';
+    $('vWork').hidden=!work;$('vGame').hidden=work||S.mode!=='game';$('vNovel').hidden=work||S.mode!=='novel';$('vParty').hidden=work||S.mode!=='party';
+    $('wTitle').textContent=work?'Q4_營運報表_final_最終版v3.xlsx':S.mode==='game'?'史萊姆打打樂':S.mode==='novel'?'《摸魚劍仙》線上閱讀':'辦公室派對 LIVE';
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+    const bb=$('bossBtn'),tw=(S.pending||S.screen)==='work';
+    bb.classList.toggle('work',tw);
+    bb.innerHTML=tw?'偷偷切回去摸魚<small>電腦可按空白鍵</small>':'老闆鍵！切到工作畫面<small>電腦可按空白鍵</small>';
+  }
+  holes.forEach((h,i)=>h.classList.toggle('up',i===S.slime));
+  if(S.screen==='slack'&&S.mode==='game')$('wTitle').textContent=`史萊姆打打樂　速度 x${speed().toFixed(1)}`;
+  const fOK=S.phase==='play'&&S.screen==='slack'&&!S.pending;
+  $('nNext').style.display=fOK&&S.mode==='novel'&&!(S.pageCd>0)?'block':'none';
+  $('pCheer').style.display=fOK&&S.mode==='party'&&!(S.cheerCd>0)?'block':'none';
+}
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(S.phase==='play')update(dt);else if(S.phase==='caught')updCaught(dt);render();requestAnimationFrame(frame)}
+
+/* input */
+$('bossBtn').addEventListener('click',toggle);
+$('bStart').addEventListener('click',startRun);
+$('bAgain').addEventListener('click',startRun);
+$('bResume').addEventListener('click',resume);
+$('bNextDay').addEventListener('click',()=>{A();nextDay()});
+$('bPause').addEventListener('click',()=>S.phase==='pause'?resume():pause());
+$('bMute').addEventListener('click',()=>{muted=!muted;$('bMute').textContent=muted?'音效 關':'音效 開';A()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.phase!=='play'||S.pending)return;S.mode=b.dataset.m;S.slime=-1;if(S.mode==='novel')showPage();placeAll()});
+$('grid').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.hole');if(!h||S.phase!=='play'||!isSlack()||S.pending||S.mode!=='game')return;
+  const i=+h.dataset.i;if(i!==S.slime){A();sfx.miss();return}
+  const pts=Math.round(10*mult());add(pts);relieve();S.hits++;S.slime=-1;S.popT=rand(.1,.3)/speed();sfx.hit();
+  h.classList.remove('hit');void h.offsetWidth;h.classList.add('hit');const p=document.createElement('span');p.className='pop';p.textContent='+'+pts;h.appendChild(p);setTimeout(()=>p.remove(),650);
+});
+function nextPage(){if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='novel'||S.pageCd>0)return;S.page++;S.pageCd=.45;S.fT=0;const pts=Math.round(8*mult());add(pts);relieve();sfx.page();showPage();fpop($('nNext'),pts)}
+function fpop(el,pts){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='fpop';s.textContent='+'+pts;s.style.left=(r.left+r.width/2-16)+'px';s.style.top=(r.top-6)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),650)}
+function place(el){const prev=el.style.display;el.style.visibility='hidden';el.style.display='block';const w=el.offsetWidth||130,hh=el.offsetHeight||60;el.style.display=prev;el.style.visibility='';const W=innerWidth,H=innerHeight;const avoid=[$('bossBtn'),$('bPause'),$('bMute')].map(e=>e.getBoundingClientRect());let x=8,y=8;for(let i=0;i<40;i++){x=8+Math.random()*Math.max(0,W-w-16);y=8+Math.random()*Math.max(0,H-hh-16);if(!avoid.some(r=>x<r.right+12&&x+w>r.left-12&&y<r.bottom+12&&y+hh>r.top-12))break}el.style.left=x.toFixed(0)+'px';el.style.top=y.toFixed(0)+'px'}
+function placeAll(){place($('nNext'));place($('pCheer'))}
+addEventListener('resize',()=>{if(S)placeAll()});
+$('nNext').addEventListener('click',nextPage);
+$('pCheer').addEventListener('click',()=>{if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='party'||S.cheerCd>0)return;S.cheerCd=.3;S.fT=0;const pts=Math.round(15*mult());add(pts);relieve();sfx.pop();fpop($('pCheer'),pts)});
+addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();if(S.phase==='title'||S.phase==='over')startRun();else if(S.phase==='dayend'){A();nextDay()}else if(S.phase==='pause')resume();else toggle()}
+  else if(e.key==='Enter'){if(S.phase==='play'){e.preventDefault();if(S.mode==='party')$('pCheer').click();else nextPage()}}
+  else if(e.key==='p'||e.key==='P'||e.key==='Escape'){S.phase==='pause'?resume():pause()}
+  else if(e.key==='1'||e.key==='2'||e.key==='3'){if(S.phase==='play'&&!S.pending&&isSlack()){S.mode=['novel','game','party'][+e.key-1];S.slime=-1;if(S.mode==='novel')showPage();placeAll()}}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* boot, keeping a run across page reloads */
+function fitScene(){$('scene').setAttribute('preserveAspectRatio',innerWidth>=960?'xMidYMax meet':'xMidYMid slice')}
+fitScene();addEventListener('resize',fitScene);
+function start(d){
+  S=fresh();
+  if(d&&d.best>best)best=d.best;
+  if(d&&d.run){Object.assign(S,d.run);S.phase='pause';S.pending=null;S.slime=-1;S.boss={st:'idle',t:0,dur:0,fake:false,next:4,stepT:0,n:0};$('ovTitle').hidden=true;$('ovPause').hidden=false}
+  $('bestLine').textContent=best?`你的最高紀錄：${best} 分`:'';
+  showPage();placeAll();
+  window.claude?.hot?.snapshot?.(()=>({best,run:['play','pause','dayend','caught'].includes(S.phase)&&S.strikes<4?{day:S.day,score:S.score,dayScore:S.dayScore,strikes:S.strikes,t:S.t,mode:S.mode,page:S.page,screen:S.screen,hits:S.hits}:null}));
+  requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
