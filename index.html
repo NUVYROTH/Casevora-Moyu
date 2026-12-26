@@ -100,9 +100,9 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #printBtn{background:#4b5563;box-shadow:0 4px 0 #2b313b,0 0 0 3px #4b5563}#bentoBtn{background:#d9822b;box-shadow:0 4px 0 #8f5014,0 0 0 3px #d9822b}
 #bsod{position:absolute;inset:0;z-index:3;background:#1e5bd6;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:20px;font-weight:700;font-size:18px;cursor:pointer;user-select:none;-webkit-user-select:none}
 #bsod[hidden]{display:none}
-#meet{position:absolute;inset:0;z-index:3;background:#3b2f4a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;font-weight:900;user-select:none;-webkit-user-select:none}
+#meet{position:absolute;inset:0;z-index:3;background:#2f4a3e;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px;font-weight:900;user-select:none;-webkit-user-select:none}
 #meet[hidden]{display:none}#meet p{margin:4px 0}
-#nodBtn{margin:12px 0;min-width:160px;min-height:64px;font-size:26px;font-weight:900;border:4px solid #fff;border-radius:18px;background:#ff6b4a;color:#fff;box-shadow:0 5px 0 #a8361f}
+#nodBtn{margin:8px 0;min-width:150px;min-height:54px;font-size:24px;font-weight:900;border:4px solid #fff;border-radius:18px;background:#ff6b4a;color:#fff;box-shadow:0 5px 0 #a8361f}
 #nodBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8361f}
 #acBtn,#chickBtn,#wakeBtn{min-height:52px;border:3px solid #fff;border-radius:14px;color:#fff;font-weight:900;font-size:17px;padding:0 16px}
 #acBtn{background:#3a8bd6;box-shadow:0 4px 0 #1f5a91,0 0 0 3px #3a8bd6}
@@ -431,7 +431,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 
     <section id="mon">
       <div class="win" id="win" style="position:relative">
-        <div id="meet" hidden><p style="font-size:20px;margin:0">會議室・第三季檢討會議</p><p style="font-weight:700;opacity:.8">組長在台上講個不停……一直點頭裝有在聽！</p><button id="nodBtn">點頭</button><p id="meetN">已點頭 0 次</p></div>
+        <div id="meet" hidden><div style="background:#f4f7f5;color:#1d2430;border:5px solid #9aa3ad;border-radius:8px;padding:4px 12px;margin-bottom:4px;font-size:14px;white-space:nowrap">白板：工作效率提升 87 招</div><p style="font-size:18px;margin:0">教育訓練・上課中</p><p style="font-weight:700;opacity:.8;font-size:14px">組長在講課，一直點頭裝有在聽！</p><button id="nodBtn">點頭</button><p id="meetN">已點頭 0 次</p></div>
         <div id="bsod" hidden><p style="font-size:44px;margin:0">:(</p><p>電腦當機了</p><p id="bsodN">連點這裡重新開機 0/10</p></div>
         <div class="bar"><i></i><i></i><i></i><span id="wTitle">史萊姆打打樂</span></div>
         <div class="tabs" id="tabs"><button data-m="novel">看小說<small>減壓低・風險低</small></button><button data-m="game" class="on">玩小遊戲<small>減壓中・風險中</small></button><button data-m="party">開派對<small>減壓高・風險高</small></button></div>
@@ -565,7 +565,7 @@ const EXTRA=[
 const PRANKS=[{btn:'惡作劇：放貓咪影片給他看',say:'……這隻好可愛。'},{btn:'惡作劇：跟他說老闆在找他',say:'什麼！老闆找我？我馬上去！'},{btn:'惡作劇：放生日快樂歌',say:'今天不是我生日啦……'},{btn:'惡作劇：報表標題寫「組長最帥」',say:'嗯……做得好，繼續。'}];
 const LOUD_SAY=['是做完了沒？壓個日期！','文件下班之前給我'];
 const OK_SAY=['進來找我一下。','我知道你們7個都在摸魚。','進來找我一下。','我知道你們7個都在摸魚。','嗯……','阿瑋今天很認真嘛。','……繼續。','報表下班前給我。','冷氣是不是太冷？'];
-const ACH=[['holiday','大家放假'],['bonus','第三天大逆襲'],['ending','隱藏結局・升職'],['extra','番外・阿瑋篇'],['diary','組長的私人日記'],['prank','整組長'],['tea','下午茶時光'],['ally','摸魚小組預警'],['type','假裝很認真'],['big','老闆駕到'],['friday','週五魔咒'],['print','修印表機'],['nenkin','領年終'],['bento','吃完便當'],['call','組長的擴音電話'],['bday','組長生日快樂'],['crash','電腦當機'],['ball','請組長吃丸子'],['angry','丸子反噬'],['meet','開會地獄'],['ac','冷氣大戰'],['stand','罰站'],['nap','撐過午後瞌睡'],['chicken','團購雞排'],['month','月底結算'],['slap','被巴出辦公室']];
+const ACH=[['holiday','大家放假'],['bonus','第三天大逆襲'],['ending','隱藏結局・升職'],['extra','番外・阿瑋篇'],['diary','組長的私人日記'],['prank','整組長'],['tea','下午茶時光'],['ally','摸魚小組預警'],['type','假裝很認真'],['big','老闆駕到'],['friday','週五魔咒'],['print','修印表機'],['nenkin','領年終'],['bento','吃完便當'],['call','組長的擴音電話'],['bday','組長生日快樂'],['crash','電腦當機'],['ball','請組長吃丸子'],['angry','丸子反噬'],['meet','上課地獄'],['ac','冷氣大戰'],['stand','罰站'],['nap','撐過午後瞌睡'],['chicken','團購雞排'],['month','月底結算'],['slap','被巴出辦公室']];
 let ach={};try{ach=JSON.parse(localStorage.getItem('slackAch')||'{}')||{}}catch(e){}
 const achN=()=>ACH.filter(a=>ach[a[0]]).length;
 function unlock(id){if(ach[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;ach[id]=1;try{localStorage.setItem('slackAch',JSON.stringify(ach))}catch(e){}
@@ -696,7 +696,7 @@ function update(dt){
   if(S.bentoOn>0)S.bentoOn-=dt;
   if(S.chickOn>0)S.chickOn-=dt;
   if(S.monthT>0){S.monthT-=dt;if(S.monthT<=0)note('月底報表終於弄完了……',1.6)}
-  if(S.meet>0){S.meet-=dt;S.nodT+=dt;if(S.nodT>1.7){S.nodT=0;chat('組長：阿瑋，你覺得呢？',2);S.stress=Math.min(100,S.stress+12);noise(.2,300,.4)}if(S.meet<=0){S.meet=0;add(S.nodN*3);unlock('meet');note('會議終於結束了，回座位繼續摸魚！',2)}}
+  if(S.meet>0){S.meet-=dt;S.nodT+=dt;if(S.nodT>1.7){S.nodT=0;chat('組長：阿瑋，剛剛講到哪？你來回答。',2);S.stress=Math.min(100,S.stress+12);noise(.2,300,.4)}if(S.meet<=0){S.meet=0;add(S.nodN*3);unlock('meet');note('下課了！回座位繼續摸魚！',2)}}
   if(S.acWalk>0){S.acWalk-=dt;if(S.acWalk<=0){S.acWalk=0;S.cold=false;note('冷氣調回 26 度，舒服～',1.6);unlock('ac')}}
   if(S.stand>0){S.stand-=dt;if(S.stand<=0){S.stand=0;note('罰站結束了，腳好痠……',1.6)}}
   if(S.napDay!==S.day&&S.day>=2&&S.t>DAY*5/9&&S.t<DAY-4&&S.boss.st==='idle'&&!busy()){S.napDay=S.day;if(Math.random()<.6){S.nap=8;S.drowsy=20;S.asleep=false;place($('wakeBtn'));note('14:00 了……阿瑋好睏，快連點保持清醒！',2.2)}}
@@ -736,7 +736,7 @@ function update(dt){
     case'open':if(B.t>=.3){if(S.asleep){S.sleepBust=true;return caught()}if(isSlack()&&!away&&!B.bdayOk&&!B.ballOk)return caught();B.st='stay';B.t=0;B.dur=rand(diff().sMin,diff().sMax);B.pranked=false;S.prankOn=false;S.typeTaps=[];if(S.callNext&&!S.away){S.callNext=false;B.call=true}
       S.dodges=(S.dodges||0)+1;if(S.dodges>=3&&!(S.ally>0)){S.ally=3;S.dodges=0;unlock('ally');chat('@all 我坐門口，北七一動就在群組講',3)}
       if(!B.tea&&Math.random()<.05){B.big=true;B.dur=2.3;S.bossOff=true}else if(Math.random()<.35){S.prankOn=true;S.prank=Math.floor(Math.random()*PRANKS.length);$('prankBtn').textContent=PRANKS[S.prank].btn;place($('prankBtn'))}}break;
-    case'stay':if(S.asleep){S.sleepBust=true;return caught()}if(isSlack()&&!S.away&&!B.bdayOk&&!B.ballOk)return caught();if(!B.s2&&B.t>(B.big?.6:.9)){B.s2=true;if(S.acWalk>0){S.acWalk=0;S.stand=4;S.stress=Math.min(100,S.stress+20);say('誰准你動冷氣的！給我去罰站！',true);sfx.yell();unlock('stand');B.dur=B.t+1.6;B.pranked=true;S.prankOn=false}else if(S.meet>0){say('（會議室傳來組長的聲音）');B.dur=B.t+.6;B.pranked=true}else if(B.ballOk){say('嗯，好吃……咦？肚子……',true);unlock('ball');noise(.5,120,.4);$('bossG').classList.add('sick');setTimeout(()=>{if(S.boss.st==='stay')say('我、我去一下廁所！',true)},1100);B.dur=B.t+2.2;B.pranked=true;B.wc=true;S.prankOn=false;add(60)}else if(B.bdayOk){say('你們……記得我生日？嗚嗚……謝謝大家！',true);unlock('bday');B.dur=B.t+2.4;B.pranked=true;S.prankOn=false;add(80)}else if(S.crash>0){say('電腦又當機？……叫 IT 來看一下。');B.dur=B.t+1.3;B.pranked=true}else if(S.away>0){say('阿瑋人呢？算了。');B.dur=B.t+1.2;B.pranked=true}else if(B.call){B.call=false;unlock('call');say('（擴音）老婆，我今天會晚點回家……',true);setTimeout(()=>{if(S.boss.st==='stay')say('……咳，沒事。你們繼續。')},1500);B.dur=B.t+2.6;B.pranked=true;S.prankOn=false}else if(B.big){say('老、老闆……我馬上回去工作！');unlock('big')}else if(B.tea)say('我也要一杯！');else if(S.angryDay===S.day&&!B.mad){B.mad=true;say('剛剛那顆丸子是誰給的！？',true);sfx.yell()}else if(Math.random()<.45){say(pick(LOUD_SAY),true);sfx.yell()}else say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();S.prankOn=false;if(S.ally>0&&!B.big)chat('@all 北七走了',2)}break;
+    case'stay':if(S.asleep){S.sleepBust=true;return caught()}if(isSlack()&&!S.away&&!B.bdayOk&&!B.ballOk)return caught();if(!B.s2&&B.t>(B.big?.6:.9)){B.s2=true;if(S.acWalk>0){S.acWalk=0;S.stand=4;S.stress=Math.min(100,S.stress+20);say('誰准你動冷氣的！給我去罰站！',true);sfx.yell();unlock('stand');B.dur=B.t+1.6;B.pranked=true;S.prankOn=false}else if(S.meet>0){say('（教室傳來組長講課的聲音）');B.dur=B.t+.6;B.pranked=true}else if(B.ballOk){say('嗯，好吃……咦？肚子……',true);unlock('ball');noise(.5,120,.4);$('bossG').classList.add('sick');setTimeout(()=>{if(S.boss.st==='stay')say('我、我去一下廁所！',true)},1100);B.dur=B.t+2.2;B.pranked=true;B.wc=true;S.prankOn=false;add(60)}else if(B.bdayOk){say('你們……記得我生日？嗚嗚……謝謝大家！',true);unlock('bday');B.dur=B.t+2.4;B.pranked=true;S.prankOn=false;add(80)}else if(S.crash>0){say('電腦又當機？……叫 IT 來看一下。');B.dur=B.t+1.3;B.pranked=true}else if(S.away>0){say('阿瑋人呢？算了。');B.dur=B.t+1.2;B.pranked=true}else if(B.call){B.call=false;unlock('call');say('（擴音）老婆，我今天會晚點回家……',true);setTimeout(()=>{if(S.boss.st==='stay')say('……咳，沒事。你們繼續。')},1500);B.dur=B.t+2.6;B.pranked=true;S.prankOn=false}else if(B.big){say('老、老闆……我馬上回去工作！');unlock('big')}else if(B.tea)say('我也要一杯！');else if(S.angryDay===S.day&&!B.mad){B.mad=true;say('剛剛那顆丸子是誰給的！？',true);sfx.yell()}else if(Math.random()<.45){say(pick(LOUD_SAY),true);sfx.yell()}else say(pick(OK_SAY))}if(B.t>=B.dur){B.st='leave';B.t=0;hush();S.prankOn=false;if(S.ally>0&&!B.big)chat('@all 北七走了',2)}break;
     case'leave':if(B.t>=.35){if(B.big){B.big=false;B.tea=false;B.st='idle';B.t=0;B.next=999;note('老闆出現了！今天組長不會再來了。',3)}else if(B.wc){B.wc=false;B.ball=false;B.ballOk=false;B.pranked=false;B.re=false;$('bossG').classList.remove('sick');S.wc=15;S.wcBad=Math.random()<.25;toIdle(15)}else if(B.pranked){B.pranked=false;B.re=false;toIdle(4)}else if(!B.re&&Math.random()<diff().recheck){B.st='tele';B.t=0;B.dur=Math.max(.45,diff().tele*.7);B.fake=false;B.fknob=false;B.sneak=true;B.re=true}else{B.re=false;toIdle()}}break;
   }
 }
@@ -750,7 +750,7 @@ function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.teaOn>0||S.away>0||bus
   else if(k==='call'){S.callNext=true}
   else if(k==='bday'){S.bdayDone=true;S.bdayNext=true;chat('同事：今天是組長生日！蛋糕藏在門後，他來的時候一起唱生日快樂！',3.5)}
   else if(k==='ball')chatBall();
-  else if(k==='meet'){S.meetDay=S.day;S.meet=8;S.nodT=0;S.nodN=0;S.pending=null;$('meetN').textContent='已點頭 0 次';chat('組長：所有人，現在到會議室開會！',2.5);sfx.door()}
+  else if(k==='meet'){S.meetDay=S.day;S.meet=8;S.nodT=0;S.nodN=0;S.pending=null;$('meetN').textContent='已點頭 0 次';chat('組長：所有人，現在去教室上教育訓練！',2.5);sfx.door()}
   else if(k==='ac'){S.acDay=S.day;S.cold=true;place($('acBtn'));note('有人把冷氣調到 18 度……阿瑋冷到發抖，減壓變一半！',2.6)}
   else if(k==='chicken'){S.chickDay=S.day;S.chickOn=5;place($('chickBtn'));chat('同事：團購雞排！要的在群組 +1',3)}
   else if(k==='crash'){S.crashDay=S.day;S.crash=8;unlock('crash');S.crashN=0;S.pending=null;$('bsodN').textContent='連點這裡重新開機 0/10';noise(.3,400,.5);note('阿瑋：電腦當機了……',1.6)}}
