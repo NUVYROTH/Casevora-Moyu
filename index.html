@@ -51,6 +51,9 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
 #stamp{position:absolute;left:5%;top:48%;transform:rotate(-12deg);border:5px solid var(--red);color:var(--red);background:rgba(255,255,255,.88);font-weight:900;font-size:clamp(30px,10vw,52px);line-height:1;padding:8px 16px 10px;border-radius:12px;text-align:center;animation:stampIn .35s cubic-bezier(.2,1.6,.4,1)}
 #stamp small{display:block;font-size:14px;color:#7a0f14;margin-top:4px}
 #stamp[hidden]{display:none}
+#sendSay{position:absolute;left:36%;top:6%;z-index:4;background:#ff3d8b;color:#fff;font-weight:900;font-size:clamp(26px,8vw,44px);padding:6px 18px;border-radius:20px;border:4px solid #fff;box-shadow:0 5px 0 #a3134f;transform:rotate(-8deg);pointer-events:none;animation:sendPop .45s cubic-bezier(.3,1.8,.5,1)}
+#sendSay[hidden]{display:none}
+@keyframes sendPop{from{transform:rotate(-8deg) scale(.2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
 #wcChip{position:absolute;right:3%;bottom:5%;pointer-events:none;z-index:4;background:#3a9d5d;color:#fff;font-weight:900;font-size:15px;padding:6px 12px;border-radius:999px;border:3px solid #fff;box-shadow:0 3px 0 #1f6b3a}
 #wcChip[hidden]{display:none}
 #bossG.sick{filter:sepia(.6) hue-rotate(60deg) saturate(2.2)}
@@ -426,6 +429,7 @@ button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
       <div id="bubble" hidden></div>
       <div id="heroSay" hidden>組長……我就是小廢物。</div>
       <div id="stamp" hidden></div>
+      <div id="sendSay" hidden>送啦～！</div>
       <div id="wcChip" hidden>組長上廁所中 15</div>
     </div>
 
@@ -695,6 +699,8 @@ function update(dt){
   if(S.crash>0){S.crash-=dt;if(S.crash<=0)reboot()}
   if(S.bentoOn>0)S.bentoOn-=dt;
   if(S.chickOn>0)S.chickOn-=dt;
+  if(S.sendT>0){S.sendT-=dt;if(S.sendT<=0)$('sendSay').hidden=true}
+  if(!(isSlack()&&S.mode==='party')&&S.sendT>0){S.sendT=0;$('sendSay').hidden=true}
   if(S.monthT>0){S.monthT-=dt;if(S.monthT<=0)note('月底報表終於弄完了……',1.6)}
   if(S.meet>0){S.meet-=dt;S.nodT+=dt;if(S.nodT>1.7){S.nodT=0;chat('組長：阿瑋，剛剛講到哪？你來回答。',2);S.stress=Math.min(100,S.stress+12);noise(.2,300,.4)}if(S.meet<=0){S.meet=0;add(S.nodN*3);unlock('meet');note('下課了！回座位繼續摸魚！',2)}}
   if(S.acWalk>0){S.acWalk-=dt;if(S.acWalk<=0){S.acWalk=0;S.cold=false;note('冷氣調回 26 度，舒服～',1.6);unlock('ac')}}
@@ -757,6 +763,7 @@ function randomEvent(){const B=S.boss;if(B.st!=='idle'||S.teaOn>0||S.away>0||bus
 function chatBall(){S.ballDay=S.day;S.ballNext=true;chat('同事：冰箱裡有一顆放了好幾天的丸子……組長來的時候請他吃？',3.5)}
 function reboot(){S.crash=0;$('bsod').hidden=true;tone(523,784,.25,.06,'triangle');note('電腦重開好了！',1.2)}
 function speed(){return Math.min(3.4,1+S.hits*.04)}
+function sendLa(){if(S.phase!=='play')return;const e=$('sendSay');e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';S.sendT=1.3;tone(660,1320,.18,.07,'sawtooth');setTimeout(()=>tone(880,1760,.2,.06,'square'),120)}
 function relieve(){S.stress=Math.max(0,S.stress-MODE[S.mode].relief*(S.cold?.5:1))}
 function add(v){if(S.holiday>0)v*=2;S.score+=v;S.dayScore+=v}
 function updCaught(dt){
@@ -939,7 +946,7 @@ $('bResume').addEventListener('click',resume);
 $('bNextDay').addEventListener('click',()=>{A();nextDay()});
 $('bPause').addEventListener('click',()=>S.phase==='pause'?resume():pause());
 $('bMute').addEventListener('click',()=>{muted=!muted;$('bMute').textContent=muted?'音效 關':'音效 開';A()});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.phase!=='play'||S.pending)return;S.mode=b.dataset.m;S.slime=-1;if(S.mode==='novel')showPage();placeAll()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.phase!=='play'||S.pending)return;const was=S.mode;S.mode=b.dataset.m;S.slime=-1;if(S.mode==='party'&&was!=='party'&&isSlack()){S.firstCheer=true;sendLa()}if(S.mode==='novel')showPage();placeAll()});
 $('grid').addEventListener('pointerdown',e=>{
   const h=e.target.closest('.hole');if(!h||S.phase!=='play'||!isSlack()||S.pending||S.mode!=='game')return;
   const i=+h.dataset.i;if(i!==S.slime){A();sfx.miss();return}
@@ -952,7 +959,7 @@ function place(el){const prev=el.style.display;el.style.visibility='hidden';el.s
 function placeAll(){place($('nNext'));place($('pCheer'))}
 addEventListener('resize',()=>{if(S)placeAll()});
 $('nNext').addEventListener('click',nextPage);
-$('pCheer').addEventListener('click',()=>{if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='party'||S.cheerCd>0)return;S.cheerCd=.3;S.fT=0;const pts=Math.round(15*mult());add(pts);relieve();sfx.pop();fpop($('pCheer'),pts)});
+$('pCheer').addEventListener('click',()=>{if(S.phase!=='play'||!isSlack()||S.pending||S.mode!=='party'||S.cheerCd>0)return;S.cheerCd=.3;S.fT=0;const pts=Math.round(15*mult());add(pts);relieve();sfx.pop();fpop($('pCheer'),pts);if(S.firstCheer||Math.random()<.35){S.firstCheer=false;sendLa()}});
 addEventListener('keydown',e=>{
   if(S.phase==='code'){if(e.key==='Enter')submitCode();else if(e.key==='Escape')$('bCodeX').click();return}
   if(S.phase==='diary'){if(e.key==='Enter'||e.key==='Escape'||e.code==='Space'){e.preventDefault();$('bDiary').click()}return}
@@ -960,7 +967,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();if(S.phase==='title'||S.phase==='over')startRun();else if(S.phase==='dayend'){A();nextDay()}else if(S.phase==='pause')resume();else toggle()}
   else if(e.key==='Enter'){if(S.phase==='play'){e.preventDefault();if(S.mode==='party')$('pCheer').click();else nextPage()}}
   else if(e.key==='p'||e.key==='P'||e.key==='Escape'){S.phase==='pause'?resume():pause()}
-  else if(e.key==='1'||e.key==='2'||e.key==='3'){if(S.phase==='play'&&!S.pending&&isSlack()){S.mode=['novel','game','party'][+e.key-1];S.slime=-1;if(S.mode==='novel')showPage();placeAll()}}
+  else if(e.key==='1'||e.key==='2'||e.key==='3'){if(S.phase==='play'&&!S.pending&&isSlack()){{const was=S.mode;S.mode=['novel','game','party'][+e.key-1];S.slime=-1;if(S.mode==='party'&&was!=='party'){S.firstCheer=true;sendLa()}}if(S.mode==='novel')showPage();placeAll()}}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 
